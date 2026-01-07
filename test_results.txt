@@ -1,0 +1,36 @@
+🤖 AutoCoder Comprehensive Test
+================================
+
+[0;34mTEST 1: Python Module Imports[0m
+[0;31m❌ FAIL: Module import errors[0m
+
+[0;34mTEST 2: Directory Structure[0m
+  ✅ backend/app
+  ✅ backend/app/agents
+  ✅ backend/app/llm
+  ✅ frontend/src
+  ✅ test_project
+[0;32m✅ PASS: All directories present[0m
+
+[0;34mTEST 3: Ollama Connection[0m
+[0;32m✅ PASS: Ollama is running (2 models available)[0m
+
+[0;34mTEST 4: Backend Server[0m
+  Starting backend server...
+  Waiting for backend to start (PID: 136220)...
+[0;31m❌ FAIL: Backend not responding[0m
+  Check backend_test.log for errors
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/run/media/zarigata/42A0B8BDA0B8B8AD/ARTIFICIAL-INTELIGENCE/AutoCoder/backend/app/main.py", line 8, in <module>
+    from fastapi import FastAPI
+ModuleNotFoundError: No module named 'fastapi'
+
+[0;34mTEST 5: API Endpoints[0m
+  [0;31m❌ /health[0m
+  [0;31m❌ /api/v1/llm/models[0m
+  [0;31m❌ /api/v1/mcp/servers[0m
+[1;33m⚠️  PARTIAL: 0/3 endpoints working[0m
+
+[0;34mTEST 6: Project Creation[0m

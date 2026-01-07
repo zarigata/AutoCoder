@@ -5,32 +5,32 @@ Loads configuration from environment variables.
 
 from typing import Optional
 from pydantic import Field
-from pydantic_settings import BaseSettings, SettingsConfigDict
-
+from pydantic_settings import BaseSettings
+from pathlib import Path
+import os
 
 class Settings(BaseSettings):
     """Application settings loaded from environment variables."""
-
-    model_config = SettingsConfigDict(
-        env_file=".env",
-        env_file_encoding="utf-8",
-        case_sensitive=False,
-        extra="ignore",
-    )
-
+    
     # LLM API Keys
     anthropic_api_key: Optional[str] = Field(default=None, alias="ANTHROPIC_API_KEY")
     google_api_key: Optional[str] = Field(default=None, alias="GOOGLE_API_KEY")
 
+    # Workspace Configuration (IMPORTANT: Projects are created here, NOT in AutoCoder directory)
+    WORKSPACE_ROOT: str = os.getenv("WORKSPACE_ROOT", str(Path.home() / "autocoder-workspace"))
+    
+    # Database (stored in workspace, not in AutoCoder directory)
+    DATABASE_URL: str = os.getenv("DATABASE_URL", f"sqlite:///{Path.home() / 'autocoder-workspace' / 'autocoder.db'}")
+    
+    # Directories (all in workspace)
+    LOG_DIR: str = os.getenv("LOG_DIR", str(Path.home() / "autocoder-workspace" / "logs"))
+    CHECKPOINT_DIR: str = os.getenv("CHECKPOINT_DIR", str(Path.home() / "autocoder-workspace" / "checkpoints"))
+    CACHE_DIR: str = os.getenv("CACHE_DIR", str(Path.home() / "autocoder-workspace" / "cache"))
+    PROJECTS_DIR: str = os.getenv("PROJECTS_DIR", str(Path.home() / "autocoder-workspace" / "projects"))
+    
     # Ollama Configuration
     ollama_base_url: str = Field(default="http://localhost:11434", alias="OLLAMA_BASE_URL")
     ollama_default_model: str = Field(default="deepseek-coder", alias="OLLAMA_DEFAULT_MODEL")
-
-    # Database
-    database_url: str = Field(
-        default="sqlite+aiosqlite:////run/media/zarigata/42A0B8BDA0B8B8AD/ARTIFICIAL-INTELIGENCE/AutoCoder/data/autocoder.db",
-        alias="DATABASE_URL"
-    )
 
     # FastAPI Configuration
     api_host: str = Field(default="0.0.0.0", alias="API_HOST")
