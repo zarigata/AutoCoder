@@ -1,0 +1,39 @@
+# FastAPI and Server
+fastapi==0.109.0
+uvicorn[standard]==0.27.0
+websockets==12.0
+python-multipart==0.0.6
+
+# Database
+sqlalchemy[asyncio]>=2.0.36  # Python 3.14 support
+aiosqlite>=0.20.0
+alembic>=1.14.0
+
+# LLM Providers
+anthropic==0.18.1
+google-generativeai==0.3.2
+httpx==0.26.0
+
+# Git Integration
+gitpython==3.1.41
+
+# Web Scraping & Research
+beautifulsoup4==4.12.3
+# lxml==5.1.0  # Optional: requires libxml2-devel and libxslt-devel system packages
+requests==2.31.0
+
+# Data Validation & Settings
+pydantic>=2.10.0  # Python 3.14 support
+pydantic-settings>=2.6.0
+
+# Utilities
+python-dotenv==1.0.1
+pytz==2024.1
+
+# CLI
+typer==0.9.0
+rich==13.7.0
+
+# Testing (optional for now)
+pytest==7.4.4
+pytest-asyncio==0.23.3
