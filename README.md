@@ -47,34 +47,185 @@ AutoCoder uses multiple LLM providers (Claude, Gemini, Ollama), MCP servers for 
 ### Backend Setup
 
 1. Navigate to backend directory:
+
 ```bash
+# Clone repository
+git clone <repository-url>
+cd AutoCoder
+
+# Run intelligent setup
+./scripts/setup.sh
+```
+
+The setup script will:
+1. ✅ Check prerequisites (Docker, Docker Compose)
+2. ✅ Install Ollama (optional, for local LLM)
+3. ✅ Download AI models
+4. ✅ Configure API keys interactively
+5. ✅ Set up workspace directory
+6. ✅ Generate configuration
+
+---
+
+## 🎯 Usage
+
+### Start Services
+
+```bash
+./scripts/start.sh
+```
+
+### Access AutoCoder
+
+- **Web UI**: http://localhost:5173
+- **API**: http://localhost:8000
+- **API Docs**: http://localhost:8000/docs
+
+### Create Your First Project
+
+1. Open http://localhost:5173
+2. Click "Create Project"
+3. Enter project details:
+   - **Name**: "My Todo API"
+   - **Description**: "Simple REST API for todos"
+   - **Requirements**: "Build a FastAPI todo API with SQLite..."
+4. Click "Create"
+5. Watch AutoCoder generate your project!
+
+### Stop Services
+
+```bash
+./scripts/stop.sh
+```
+
+### Clean Workspace
+
+```bash
+# Delete all generated projects (safe - app code untouched)
+rm -rf ~/autocoder-workspace/*
+```
+
+---
+
+## 📁 Project Structure
+
+```
+AutoCoder/
+├── backend/              # Backend application
+│   ├── app/             # Main application code
+│   │   ├── agents/      # AI agents (Planning, Coding, Testing, etc.)
+│   │   ├── api/         # FastAPI routes
+│   │   ├── core/        # Core engine (execution, tasks)
+│   │   ├── llm/         # LLM integrations (Ollama, Claude, Gemini)
+│   │   ├── git/         # Git automation
+│   │   ├── research/    # Web research module
+│   │   └── security/    # Secrets management
+│   └── tests/           # Test suite
+│
+├── frontend/            # React frontend
+│   └── src/
+│       ├── components/  # UI components (TaskTree, LogViewer, etc.)
+│       ├── store/       # State management (Zustand)
+│       └── hooks/       # Custom hooks (WebSocket)
+│
+├── scripts/             # Utility scripts
+│   ├── setup.sh        # Intelligent setup
+│   ├── start.sh        # Start services
+│   ├── stop.sh         # Stop services
+│   └── test.py         # Run tests
+│
+├── docker/              # Docker configuration
+│   ├── backend.Dockerfile
+│   ├── frontend.Dockerfile
+│   ├── docker-compose.yml
+│   └── nginx.conf
+│
+├── config/              # Configuration
+│   └── .env.example    # Environment template
+│
+└── docs/                # Documentation
+    ├── guides/          # User guides
+    ├── architecture/    # Architecture docs
+    └── reports/         # Test reports
+```
+
+### Workspace Structure
+
+```
+~/autocoder-workspace/   # Separate from app (safe to delete)
+├── projects/           # Generated projects
+│   ├── todo-api/
+│   ├── blog-app/
+│   └── ...
+├── logs/               # Execution logs
+├── checkpoints/        # Execution checkpoints
+├── cache/              # LLM response cache
+└── autocoder.db        # Database
+```
+
+---
+
+## ⚙️ Configuration
+
+### Environment Variables
+
+Edit `config/.env`:
+
+```bash
+# LLM Providers
+ANTHROPIC_API_KEY=sk-ant-xxx        # Claude
+GOOGLE_API_KEY=xxx                   # Gemini
+OLLAMA_BASE_URL=http://localhost:11434  # Ollama
+
+# Workspace
+WORKSPACE_ROOT=~/autocoder-workspace
+
+# Server
+API_PORT=8000
+FRONTEND_URL=http://localhost:5173
+```
+
+### LLM Provider Setup
+
+#### Ollama (Local, Free)
+```bash
+# Install
+curl -fsSL https://ollama.com/install.sh | sh
+
+# Download model
+ollama pull qwen2.5-coder:1.5b
+
+# Start
+ollama serve
+```
+
+#### Claude (Anthropic)
+1. Get API key: https://console.anthropic.com/
+2. Add to `config/.env`: `ANTHROPIC_API_KEY=sk-ant-xxx`
+
+#### Gemini (Google)
+1. Get API key: https://makersuite.google.com/app/apikey
+2. Add to `config/.env`: `GOOGLE_API_KEY=xxx`
+
+---
+
+## 📚 Documentation
+
+- **[Setup Guide](docs/guides/SETUP_GUIDE.md)** - Detailed setup instructions
+- **[Docker Guide](docs/guides/DOCKER_GUIDE.md)** - Docker usage and troubleshooting
+- **[Architecture](docs/architecture/PLANNING.md)** - System architecture
+- **[Test Reports](docs/reports/)** - Testing documentation
+
+---
+
+## 🛠️ Development
+
+### Local Development (Without Docker)
+
+```bash
+# Backend
 cd backend
-```
-
-2. Create virtual environment:
-```bash
-python -m venv venv
-source venv/bin/activate  # On Windows: venv\Scripts\activate
-```
-
-3. Install dependencies:
-```bash
 pip install -r requirements.txt
-```
-
-4. Create `.env` file from example:
-```bash
-cp ../.env.example ../.env
-```
-
-5. Edit `.env` and add your API keys:
-```bash
-ANTHROPIC_API_KEY=your_key_here
-GOOGLE_API_KEY=your_key_here
-```
-
-### Frontend Setup
-
 1. Navigate to frontend directory:
 ```bash
 cd frontend
