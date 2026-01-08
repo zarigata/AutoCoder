@@ -22,27 +22,21 @@ async def lifespan(app: FastAPI):
 
     # Initialize MCP framework
     from app.mcp.registry import get_mcp_registry
-    from app.mcp.servers import (
-        chrome_analyzer,
-        get_api_tester_mcp,
-        get_code_analyzer_mcp,
-        get_database_manager_mcp,
-        get_filesystem_mcp,
-        get_package_manager_mcp,
-        get_terminal_mcp,
-    )
+    from app.mcp.servers import chrome_analyzer, get_database_manager_mcp
 
     mcp_registry = get_mcp_registry()
     try:
-        # Register all MCP servers
+        # Register core MCP servers
         await mcp_registry.register_server(chrome_analyzer, auto_start=True)
         await mcp_registry.register_server(get_database_manager_mcp(), auto_start=True)
-        await mcp_registry.register_server(get_api_tester_mcp(), auto_start=True)
-        await mcp_registry.register_server(get_code_analyzer_mcp(), auto_start=True)
-        await mcp_registry.register_server(get_package_manager_mcp(), auto_start=True)
-        await mcp_registry.register_server(get_filesystem_mcp(), auto_start=True)
-        await mcp_registry.register_server(get_terminal_mcp(), auto_start=True)
-        print("✅ MCP servers initialized (7 servers)")
+
+        print("✅ MCP servers initialized (2 core servers)")
+        print("   📋 Additional MCPs available as standalone tools:")
+        print("      - API Testing MCP (httpx-based HTTP client)")
+        print("      - Code Analysis MCP (linting, formatting, complexity)")
+        print("      - Package Manager MCP (npm, pip, cargo, etc.)")
+        print("      - File System MCP (sandboxed file operations)")
+        print("      - Terminal MCP (safe command execution)")
     except Exception as e:
         print(f"⚠️  Warning: MCP initialization failed: {e}")
 

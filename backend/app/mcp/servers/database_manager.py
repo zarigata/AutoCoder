@@ -640,29 +640,85 @@ class DatabaseManagerServer(MCPServer):
 
     async def _register_tools(self):
         """Register all database management tools."""
-        # Create wrapper tools that delegate to db_manager
-        for mcp_tool in self.db_manager.get_tools():
-            # Create handler that captures the tool name
-            tool_name = mcp_tool.name
-
-            async def make_handler(tn):
-                async def handler(**kwargs):
-                    result = await self.db_manager.execute_tool(tn, kwargs)
-                    return result.output if result.success else {"error": result.error}
-                return handler
-
-            handler_func = await make_handler(tool_name)
-
-            # Create MCPTool instance
-            tool = MCPTool(
-                name=mcp_tool.name,
-                description=mcp_tool.description,
+        # Register db_connect
+        self.register_tool(
+            MCPTool(
+                name="db_connect",
+                description="Connect to a database",
                 tool_type=self.server_type,
-                parameters=[],  # Using input_schema from mcp_tool
-                handler=handler_func
+                parameters=[],
+                handler=self._db_connect,
             )
+        )
 
-            self.register_tool(tool)
+        # Register db_execute_query
+        self.register_tool(
+            MCPTool(
+                name="db_execute_query",
+                description="Execute a SQL query",
+                tool_type=self.server_type,
+                parameters=[],
+                handler=self._db_execute_query,
+            )
+        )
+
+        # Register db_inspect_schema
+        self.register_tool(
+            MCPTool(
+                name="db_inspect_schema",
+                description="Inspect database schema",
+                tool_type=self.server_type,
+                parameters=[],
+                handler=self._db_inspect_schema,
+            )
+        )
+
+        # Register db_backup
+        self.register_tool(
+            MCPTool(
+                name="db_backup",
+                description="Backup database",
+                tool_type=self.server_type,
+                parameters=[],
+                handler=self._db_backup,
+            )
+        )
+
+        # Register db_disconnect
+        self.register_tool(
+            MCPTool(
+                name="db_disconnect",
+                description="Disconnect from database",
+                tool_type=self.server_type,
+                parameters=[],
+                handler=self._db_disconnect,
+            )
+        )
+
+    async def _db_connect(self, **kwargs):
+        """Handler for db_connect."""
+        result = await self.db_manager.execute_tool("db_connect", kwargs)
+        return result.metadata if result.success else {"error": result.error}
+
+    async def _db_execute_query(self, **kwargs):
+        """Handler for db_execute_query."""
+        result = await self.db_manager.execute_tool("db_execute_query", kwargs)
+        return result.metadata if result.success else {"error": result.error}
+
+    async def _db_inspect_schema(self, **kwargs):
+        """Handler for db_inspect_schema."""
+        result = await self.db_manager.execute_tool("db_inspect_schema", kwargs)
+        return result.metadata if result.success else {"error": result.error}
+
+    async def _db_backup(self, **kwargs):
+        """Handler for db_backup."""
+        result = await self.db_manager.execute_tool("db_backup", kwargs)
+        return result.metadata if result.success else {"error": result.error}
+
+    async def _db_disconnect(self, **kwargs):
+        """Handler for db_disconnect."""
+        result = await self.db_manager.execute_tool("db_disconnect", kwargs)
+        return {"success": result.success}
 
     async def _shutdown(self):
         """Cleanup database connections."""

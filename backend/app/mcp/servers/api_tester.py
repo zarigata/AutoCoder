@@ -20,7 +20,7 @@ from urllib.parse import urljoin, urlparse
 
 import httpx
 
-from app.mcp.base import MCPTool, MCPToolResult
+from app.mcp.base import MCPServer, MCPServerFactory, MCPTool, MCPToolParameter, MCPToolResult, MCPToolType
 
 
 class HTTPMethod(str, Enum):
