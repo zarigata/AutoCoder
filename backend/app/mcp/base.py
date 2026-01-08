@@ -57,19 +57,26 @@ class MCPTool:
 
     name: str
     description: str
-    tool_type: MCPToolType
-    parameters: List[MCPToolParameter]
-    handler: Callable
+    tool_type: MCPToolType = MCPToolType.CUSTOM
+    parameters: Optional[List[MCPToolParameter]] = None
+    input_schema: Optional[Dict[str, Any]] = None
+    handler: Optional[Callable] = None
     enabled: bool = True
     metadata: Dict[str, Any] = field(default_factory=dict)
 
-    def to_schema(self) -> Dict[str, Any]:
-        """
-        Convert tool to JSON schema format.
+    def __post_init__(self):
+        """Validate that either parameters or input_schema is provided."""
+        if self.parameters is None and self.input_schema is None:
+            self.parameters = []
+        if self.input_schema is None and self.parameters is not None:
+            # Build input_schema from parameters
+            self.input_schema = self._build_schema_from_parameters()
 
-        Returns:
-            Tool schema compatible with LLM function calling
-        """
+    def _build_schema_from_parameters(self) -> Dict[str, Any]:
+        """Build JSON schema from MCPToolParameter list."""
+        if not self.parameters:
+            return {"type": "object", "properties": {}, "required": []}
+
         properties = {}
         required = []
 
@@ -100,13 +107,23 @@ class MCPTool:
                 required.append(param.name)
 
         return {
+            "type": "object",
+            "properties": properties,
+            "required": required,
+        }
+
+
+    def to_schema(self) -> Dict[str, Any]:
+        """
+        Convert tool to JSON schema format.
+
+        Returns:
+            Tool schema compatible with LLM function calling
+        """
+        return {
             "name": self.name,
             "description": self.description,
-            "parameters": {
-                "type": "object",
-                "properties": properties,
-                "required": required,
-            },
+            "parameters": self.input_schema or self._build_schema_from_parameters(),
         }
 
     async def execute(self, **kwargs) -> Dict[str, Any]:
@@ -138,6 +155,20 @@ class MCPTool:
                 "error": str(e),
                 "tool": self.name,
             }
+
+
+@dataclass
+class MCPToolResult:
+    """
+    Result of an MCP tool execution.
+
+    Standardized result format returned by all MCP tool operations.
+    """
+
+    success: bool
+    output: str = ""
+    error: str = ""
+    metadata: Dict[str, Any] = field(default_factory=dict)
 
 
 @dataclass

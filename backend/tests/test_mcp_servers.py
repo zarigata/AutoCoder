@@ -282,8 +282,8 @@ class TestPackageManagerMCP:
             }
         )
 
-        # Should succeed even if no packages installed
-        assert result.success or result.metadata["package_manager"] == "pip"
+        # Should succeed, or fail gracefully if pip is not installed
+        assert result.success or "not found" in result.error.lower()
 
 
 class TestFileSystemMCP:
