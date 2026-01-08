@@ -1,0 +1,279 @@
+.settings-container {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: 20px;
+}
+
+.settings-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 30px;
+}
+
+.settings-header h1 {
+  font-size: 28px;
+  margin: 0;
+}
+
+.save-button {
+  padding: 10px 20px;
+  font-size: 14px;
+  font-weight: 600;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: all 0.2s;
+  background-color: #0066cc;
+  color: white;
+}
+
+.save-button:hover {
+  background-color: #0052a3;
+}
+
+.save-button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.save-button.saving {
+  background-color: #ff9500;
+}
+
+.save-button.saved {
+  background-color: #34c759;
+}
+
+.save-button.error {
+  background-color: #ff3b30;
+}
+
+.settings-tabs {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 30px;
+  border-bottom: 2px solid #e5e5e5;
+}
+
+.tab {
+  padding: 12px 24px;
+  font-size: 15px;
+  font-weight: 500;
+  border: none;
+  background: none;
+  cursor: pointer;
+  border-bottom: 3px solid transparent;
+  transition: all 0.2s;
+  color: #666;
+}
+
+.tab:hover {
+  color: #333;
+  background-color: #f5f5f5;
+}
+
+.tab.active {
+  color: #0066cc;
+  border-bottom-color: #0066cc;
+}
+
+.settings-content {
+  min-height: 400px;
+}
+
+.settings-panel {
+  animation: fadeIn 0.3s;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.settings-panel h2 {
+  font-size: 24px;
+  margin: 0 0 20px 0;
+  color: #333;
+}
+
+.settings-panel h3 {
+  font-size: 18px;
+  margin: 30px 0 15px 0;
+  color: #555;
+}
+
+.setting-group {
+  margin-bottom: 25px;
+}
+
+.setting-group label {
+  display: block;
+  font-size: 14px;
+  font-weight: 600;
+  color: #333;
+  margin-bottom: 8px;
+}
+
+.setting-group input[type="text"],
+.setting-group input[type="email"],
+.setting-group input[type="password"],
+.setting-group input[type="number"],
+.setting-group select {
+  width: 100%;
+  padding: 10px 12px;
+  font-size: 14px;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  transition: border-color 0.2s;
+}
+
+.setting-group input:focus,
+.setting-group select:focus {
+  outline: none;
+  border-color: #0066cc;
+}
+
+.setting-group input[type="checkbox"] {
+  margin-right: 8px;
+  cursor: pointer;
+  width: 18px;
+  height: 18px;
+}
+
+.setting-group button {
+  margin-top: 10px;
+  padding: 8px 16px;
+  font-size: 13px;
+  border: 1px solid #0066cc;
+  background: white;
+  color: #0066cc;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.setting-group button:hover {
+  background: #0066cc;
+  color: white;
+}
+
+.setting-group small {
+  display: block;
+  margin-top: 6px;
+  font-size: 12px;
+  color: #666;
+}
+
+.mcp-description {
+  font-size: 14px;
+  color: #666;
+  margin-bottom: 20px;
+}
+
+.mcp-list {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+.mcp-item {
+  padding: 15px;
+  border: 1px solid #e5e5e5;
+  border-radius: 8px;
+  background-color: #fafafa;
+  transition: all 0.2s;
+}
+
+.mcp-item:hover {
+  border-color: #0066cc;
+  background-color: #f0f7ff;
+}
+
+.mcp-item label {
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  margin-bottom: 5px;
+}
+
+.mcp-item label strong {
+  font-size: 15px;
+  color: #333;
+}
+
+.mcp-item p {
+  margin: 0 0 0 26px;
+  font-size: 13px;
+  color: #666;
+}
+
+/* Dark mode support */
+@media (prefers-color-scheme: dark) {
+  .settings-container {
+    color: #e5e5e5;
+  }
+
+  .settings-header h1,
+  .settings-panel h2,
+  .settings-panel h3 {
+    color: #e5e5e5;
+  }
+
+  .settings-tabs {
+    border-bottom-color: #444;
+  }
+
+  .tab {
+    color: #999;
+  }
+
+  .tab:hover {
+    color: #e5e5e5;
+    background-color: #2a2a2a;
+  }
+
+  .tab.active {
+    color: #0a84ff;
+    border-bottom-color: #0a84ff;
+  }
+
+  .setting-group label {
+    color: #e5e5e5;
+  }
+
+  .setting-group input,
+  .setting-group select {
+    background-color: #2a2a2a;
+    border-color: #444;
+    color: #e5e5e5;
+  }
+
+  .setting-group input:focus,
+  .setting-group select:focus {
+    border-color: #0a84ff;
+  }
+
+  .mcp-item {
+    background-color: #2a2a2a;
+    border-color: #444;
+  }
+
+  .mcp-item:hover {
+    background-color: #1a2f4a;
+    border-color: #0a84ff;
+  }
+
+  .mcp-item label strong,
+  .mcp-item p,
+  .mcp-description,
+  .setting-group small {
+    color: #999;
+  }
+}
