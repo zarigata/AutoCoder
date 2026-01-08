@@ -28,6 +28,9 @@ Your System:
 │   ├── stop.sh                         # Stop all containers
 │   └── .env                            # Configuration
 │
+│   # Backward compatibility
+│   └── docker/                         # Legacy path with the same Docker files
+│
 └── ~/autocoder-workspace/              # Workspace (SAFE TO DELETE)
     ├── projects/                       # Generated projects go here
     │   ├── todo-api/                   # Example project
@@ -43,6 +46,8 @@ Your System:
 - **AutoCoder directory**: Application code - never modified during execution
 - **Workspace directory**: All generated content - safe to delete anytime
 - **Containers**: Isolated environments - can be destroyed and recreated
+- **Docker config**: Root-level Dockerfile(s) and docker-compose.yml are the primary configs; `docker/` contains identical copies for users referencing the old path
+- **Env template**: Root `.env.example` matches `config/.env.example` for convenient Docker setup
 
 ---
 
@@ -119,6 +124,11 @@ docker-compose down
 Edit `.env` file:
 
 ```bash
+# Copy template (choose one)
+cp .env.example .env              # Root template (mirrors config/.env.example)
+# or keep config-based flow
+cp config/.env.example config/.env
+
 # Workspace (where projects are created)
 WORKSPACE_ROOT=/workspace
 PROJECTS_DIR=/workspace/projects

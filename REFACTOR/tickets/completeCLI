@@ -1,0 +1,92 @@
+## Overview
+
+Complete the CLI interface with all commands, optimized for scripting and power users.
+
+## Scope
+
+### In Scope
+
+- All CLI commands (create, run, status, plan, config, list, health)
+- Interactive and non-interactive modes
+- Flag-based interface for scripting
+- Live progress monitoring (--watch mode)
+- JSON output for parsing (--json flag)
+- Rich terminal UI with colors and formatting
+
+### Out of Scope
+
+- TUI (Terminal User Interface) with ncurses
+- Shell completion scripts (bash, zsh)
+- Man pages
+
+## Features
+
+**Project Management**:
+
+- `autocoder create` - Create project (interactive or flags)
+- `autocoder list` - List all projects
+- `autocoder status <id>` - Show project status
+- `autocoder delete <id>` - Delete project
+
+**Plan Management**:
+
+- `autocoder plan generate <id>` - Generate plan
+- `autocoder plan view <id>` - View plan
+- `autocoder plan approve <id>` - Approve plan
+- `autocoder plan reject <id>` - Reject plan
+
+**Execution**:
+
+- `autocoder run <id>` - Start execution
+- `autocoder run <id> --watch` - Watch execution live
+- `autocoder pause <id>` - Pause execution
+- `autocoder resume <id>` - Resume execution
+- `autocoder stop <id>` - Stop execution
+
+**Logs & Monitoring**:
+
+- `autocoder logs <id>` - View logs
+- `autocoder logs <id> --follow` - Follow logs live
+
+**Configuration**:
+
+- `autocoder config set <key> <value>` - Set config
+- `autocoder config get <key>` - Get config
+- `autocoder config list` - List all config
+
+**System**:
+
+- `autocoder health` - Check system health
+- `autocoder version` - Show version
+
+**Modes**:
+
+- **Interactive**: Prompts for missing values
+- **Non-Interactive**: All values via flags, fails if missing
+- **JSON Output**: `--json` flag for machine-readable output
+
+## Acceptance Criteria
+
+✅ All commands work as specified  
+✅ Interactive mode prompts for missing values  
+✅ Non-interactive mode works with all flags  
+✅ `--watch` mode shows live progress  
+✅ `--json` flag outputs parseable JSON  
+✅ Rich terminal UI with colors and formatting  
+✅ Error messages clear and actionable  
+✅ Help text comprehensive (`--help` on all commands)  
+✅ CLI optimized for scripting (exit codes, no prompts in non-interactive)
+
+## References
+
+- **Core Flows**: spec:239555f7-7d67-4360-bd72-e944a23373b1/aac8e5f9-fb36-4618-9c2f-a406278494ae (CLI-Specific Flows)
+- **Requirements**: spec:239555f7-7d67-4360-bd72-e944a23373b1/bcc51910-dbc4-4ffa-9293-bbccb3d3399b (CLI Interface Capabilities)
+- **Files**: file:cli/
+
+## Dependencies
+
+- ticket:239555f7-7d67-4360-bd72-e944a23373b1/[Fix Docker & CLI Setup]
+
+## Estimated Effort
+
+2-3 days

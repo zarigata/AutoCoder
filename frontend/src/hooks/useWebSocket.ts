@@ -29,7 +29,7 @@ export const useWebSocket = ({
 }: UseWebSocketOptions) => {
   const wsRef = useRef<WebSocket | null>(null);
   const reconnectAttemptsRef = useRef(0);
-  const reconnectTimeoutRef = useRef<NodeJS.Timeout>();
+  const reconnectTimeoutRef = useRef<number>();
 
   const { updateTask, updateExecution } = useProjectStore();
   const { addLog } = useLogStore();

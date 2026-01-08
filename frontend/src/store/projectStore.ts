@@ -29,6 +29,10 @@ export interface Project {
   requirements: string;
   created_at: string;
   updated_at: string;
+  // Plan data (optional depending on status)
+  plan?: any; // backend returns structured plan object
+  plan_markdown?: string;
+  plan_approved?: boolean;
 }
 
 export interface Execution {
@@ -78,7 +82,7 @@ const API_BASE = 'http://localhost:8000/api/v1';
 
 export const useProjectStore = create<ProjectState>()(
   devtools(
-    (set, get) => ({
+    (set) => ({
       // Initial state
       projects: [],
       currentProject: null,

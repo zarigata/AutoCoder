@@ -185,6 +185,8 @@ API_PORT=8000
 FRONTEND_URL=http://localhost:5173
 ```
 
+> Tip: Root-level Dockerfile(s) and `docker-compose.yml` mirror the legacy `docker/` copies and are the primary configs. For Docker workflows you can copy the root `.env.example` to `.env` (same contents as `config/.env.example`) and run `docker-compose up`.
+
 ### LLM Provider Setup
 
 #### Ollama (Local, Free)

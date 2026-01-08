@@ -112,6 +112,8 @@ ollama pull qwen2.5-coder:1.5b
 
 ```bash
 cp config/.env.example config/.env
+# or use the root template for Docker-first workflows
+cp .env.example .env
 ```
 
 Edit `config/.env`:

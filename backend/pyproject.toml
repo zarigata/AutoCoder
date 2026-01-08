@@ -47,7 +47,7 @@ dev = [
 ]
 
 [project.scripts]
-autocoder = "cli.main:app"
+autocoder = "cli.main:main"
 
 [tool.black]
 line-length = 100

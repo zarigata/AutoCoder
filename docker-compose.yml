@@ -1,0 +1,75 @@
+services:
+  backend:
+    build:
+      context: ..
+      dockerfile: Dockerfile
+    container_name: autocoder-backend
+    restart: unless-stopped
+    ports:
+      - "8000:8000"
+    volumes:
+      # Mount workspace outside the container
+      - ${WORKSPACE_PATH:-~/autocoder-workspace}:/workspace
+      # Mount .env file for configuration
+      - config/.env:/app/.env:ro
+    environment:
+      - WORKSPACE_ROOT=/workspace
+      - DATABASE_URL=sqlite:////workspace/autocoder.db
+      - LOG_DIR=/workspace/logs
+      - CHECKPOINT_DIR=/workspace/checkpoints
+      - CACHE_DIR=/workspace/cache
+    networks:
+      - autocoder-network
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+
+  frontend:
+    build:
+      context: ..
+      dockerfile: Dockerfile.frontend
+    container_name: autocoder-frontend
+    restart: unless-stopped
+    ports:
+      - "5173:80"
+    depends_on:
+      - backend
+    networks:
+      - autocoder-network
+    healthcheck:
+      test: ["CMD", "wget", "--quiet", "--tries=1", "--spider", "http://localhost/"]
+      interval: 30s
+      timeout: 3s
+      retries: 3
+      start_period: 5s
+
+  # Optional: Ollama service for local LLM
+  ollama:
+    image: ollama/ollama:latest
+    container_name: autocoder-ollama
+    restart: unless-stopped
+    ports:
+      - "11434:11434"
+    volumes:
+      - ollama-data:/root/.ollama
+    networks:
+      - autocoder-network
+    # Uncomment if you have GPU
+    # deploy:
+    #   resources:
+    #     reservations:
+    #       devices:
+    #         - driver: nvidia
+    #           count: 1
+    #           capabilities: [gpu]
+
+networks:
+  autocoder-network:
+    driver: bridge
+
+volumes:
+  ollama-data:
+    driver: local

@@ -9,7 +9,7 @@ import { PlanViewer } from './components/PlanViewer';
 import './App.css';
 
 function App() {
-  const { currentProject } = useProjectStore();
+  const { currentProject, tasks } = useProjectStore();
   const [activeView, setActiveView] = useState<'dashboard' | 'execution'>('dashboard');
 
   // Connect WebSocket when project is selected
@@ -61,9 +61,14 @@ function App() {
               <div className="execution-section">
                 <ExecutionControl />
               </div>
-              {currentProject?.status === 'plan_review' && (
+              {currentProject?.status === 'plan_review' && currentProject.plan && (
                 <div className="execution-section">
-                  <PlanViewer />
+                  <PlanViewer 
+                    planJson={currentProject.plan}
+                    planMarkdown={currentProject.plan_markdown || ''}
+                    taskCount={tasks.length}
+                    approved={currentProject.plan_approved || false}
+                  />
                 </div>
               )}
             </div>

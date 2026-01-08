@@ -36,7 +36,6 @@ interface PlanData {
 interface PlanViewerProps {
   planJson: PlanData;
   planMarkdown: string;
-  projectId: string;
   taskCount: number;
   approved: boolean;
   onApprove?: () => void;
@@ -47,7 +46,6 @@ interface PlanViewerProps {
 export const PlanViewer: React.FC<PlanViewerProps> = ({
   planJson,
   planMarkdown,
-  projectId,
   taskCount,
   approved,
   onApprove,
