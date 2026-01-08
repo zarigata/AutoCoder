@@ -44,7 +44,11 @@ interface WorkspaceSettings {
   checkpointInterval: number; // minutes
 }
 
-export function Settings() {
+interface SettingsProps {
+  onClose: () => void;
+}
+
+export function Settings({ onClose }: SettingsProps) {
   const [activeTab, setActiveTab] = useState<'llm' | 'git' | 'mcp' | 'workspace'>('llm');
   const [llmSettings, setLLMSettings] = useState<LLMSettings>({
     anthropicApiKey: '',
@@ -147,20 +151,24 @@ export function Settings() {
   };
 
   return (
-    <div className="settings-container">
-      <div className="settings-header">
-        <h1>⚙️ Settings</h1>
-        <button
-          className={`save-button ${saveStatus}`}
-          onClick={saveSettings}
-          disabled={saveStatus === 'saving'}
-        >
-          {saveStatus === 'saving' && '💾 Saving...'}
-          {saveStatus === 'saved' && '✅ Saved!'}
-          {saveStatus === 'error' && '❌ Error'}
-          {saveStatus === 'idle' && '💾 Save Settings'}
-        </button>
-      </div>
+    <div className="settings-overlay" onClick={onClose}>
+      <div className="settings-container" onClick={(e) => e.stopPropagation()}>
+        <div className="settings-header">
+          <h1>⚙️ Settings</h1>
+          <div className="settings-header-buttons">
+            <button
+              className={`save-button ${saveStatus}`}
+              onClick={saveSettings}
+              disabled={saveStatus === 'saving'}
+            >
+              {saveStatus === 'saving' && '💾 Saving...'}
+              {saveStatus === 'saved' && '✅ Saved!'}
+              {saveStatus === 'error' && '❌ Error'}
+              {saveStatus === 'idle' && '💾 Save Settings'}
+            </button>
+            <button className="close-button" onClick={onClose}>×</button>
+          </div>
+        </div>
 
       <div className="settings-tabs">
         <button
@@ -517,6 +525,7 @@ export function Settings() {
             </div>
           </div>
         )}
+      </div>
       </div>
     </div>
   );

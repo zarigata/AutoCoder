@@ -5,7 +5,6 @@
  * and the projectStore Task interface.
  */
 
-import { useState } from 'react';
 import { TaskEditor } from './TaskEditor';
 import { Task as StoreTask, useProjectStore } from '../../store/projectStore';
 
