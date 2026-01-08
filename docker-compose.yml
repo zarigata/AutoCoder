@@ -1,7 +1,7 @@
 services:
   backend:
     build:
-      context: ..
+      context: .
       dockerfile: Dockerfile
     container_name: autocoder-backend
     restart: unless-stopped
@@ -11,7 +11,7 @@ services:
       # Mount workspace outside the container
       - ${WORKSPACE_PATH:-~/autocoder-workspace}:/workspace
       # Mount .env file for configuration
-      - config/.env:/app/.env:ro
+      - ./config/.env:/app/.env:ro
     environment:
       - WORKSPACE_ROOT=/workspace
       - DATABASE_URL=sqlite:////workspace/autocoder.db
@@ -29,7 +29,7 @@ services:
 
   frontend:
     build:
-      context: ..
+      context: .
       dockerfile: Dockerfile.frontend
     container_name: autocoder-frontend
     restart: unless-stopped

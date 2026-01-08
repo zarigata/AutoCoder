@@ -3,12 +3,14 @@
  * Shows project list, statistics, and quick access
  */
 
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useProjectStore } from '../../store/projectStore';
+import { ProjectCreationModal, ProjectData } from '../ProjectCreationModal';
 import './Dashboard.css';
 
 export const Dashboard: React.FC = () => {
-  const { projects, fetchProjects, setCurrentProject, loading } = useProjectStore();
+  const { projects, fetchProjects, setCurrentProject, createProject, loading } = useProjectStore();
+  const [showCreateModal, setShowCreateModal] = useState(false);
 
   useEffect(() => {
     fetchProjects();
@@ -43,6 +45,31 @@ export const Dashboard: React.FC = () => {
     executing: projects.filter(p => p.status === 'executing').length,
     completed: projects.filter(p => p.status === 'completed').length,
     failed: projects.filter(p => p.status === 'failed').length,
+  };
+
+  const handleCreateProject = async (projectData: ProjectData) => {
+    // Build description from project data
+    let description = projectData.requirements;
+
+    if (projectData.techStack && projectData.techStack.length > 0) {
+      description += `\n\nTech Stack: ${projectData.techStack.join(', ')}`;
+    }
+
+    if (projectData.deployment && projectData.deployment !== 'auto-detect') {
+      description += `\nDeployment: ${projectData.deployment}`;
+    }
+
+    if (projectData.constraints) {
+      description += `\n\nConstraints: ${projectData.constraints}`;
+    }
+
+    await createProject({
+      name: projectData.name,
+      description: description,
+      requirements: projectData.requirements,
+    });
+
+    await fetchProjects();
   };
 
   if (loading) {
@@ -98,7 +125,9 @@ export const Dashboard: React.FC = () => {
       <div className="projects-section">
         <div className="section-header">
           <h3>Recent Projects</h3>
-          <button className="create-button">+ New Project</button>
+          <button className="create-button" onClick={() => setShowCreateModal(true)}>
+            + New Project
+          </button>
         </div>
 
         {projects.length === 0 ? (
@@ -106,7 +135,9 @@ export const Dashboard: React.FC = () => {
             <div className="empty-icon">📁</div>
             <h4>No projects yet</h4>
             <p>Create your first autonomous coding project to get started</p>
-            <button className="create-button-large">Create Project</button>
+            <button className="create-button-large" onClick={() => setShowCreateModal(true)}>
+              Create Your First Project
+            </button>
           </div>
         ) : (
           <div className="projects-grid">
@@ -139,6 +170,14 @@ export const Dashboard: React.FC = () => {
           </div>
         )}
       </div>
+
+      {/* Project Creation Modal */}
+      {showCreateModal && (
+        <ProjectCreationModal
+          onClose={() => setShowCreateModal(false)}
+          onCreate={handleCreateProject}
+        />
+      )}
     </div>
   );
 };
