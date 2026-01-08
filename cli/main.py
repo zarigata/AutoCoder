@@ -26,7 +26,7 @@ from rich import print as rprint
 # Add parent directory to path for imports
 sys.path.insert(0, str(Path(__file__).parent.parent))
 
-from cli.commands import create, run, status, config, plan
+from cli.commands import create, run, status, config, plan, logs, control
 
 
 # Create Typer app
@@ -42,6 +42,12 @@ app.add_typer(run.app, name="run", help="Run project execution")
 app.add_typer(status.app, name="status", help="Check project status")
 app.add_typer(config.app, name="config", help="Manage configuration")
 app.add_typer(plan.app, name="plan", help="Manage project plans")
+app.add_typer(logs.app, name="logs", help="View project logs")
+
+# Add control commands at root level
+app.command("pause", help="Pause project execution")(control.pause)
+app.command("resume", help="Resume paused execution")(control.resume)
+app.command("stop", help="Stop project execution")(control.stop)
 
 # Console for rich output
 console = Console()
@@ -117,13 +123,20 @@ def health():
 
 
 @app.command()
-def list():
+def list(
+    json_output: bool = typer.Option(False, "--json", help="Output as JSON"),
+):
     """
     List all projects.
 
     Shows all AutoCoder projects with their status.
+
+    Examples:
+        autocoder list
+        autocoder list --json
     """
     import httpx
+    import json as json_lib
 
     try:
         response = httpx.get("http://localhost:8000/api/v1/projects", timeout=10.0)
@@ -131,9 +144,13 @@ def list():
 
         projects = response.json()
 
+        if json_output:
+            console.print(json_lib.dumps(projects, indent=2))
+            return
+
         if not projects:
             console.print("[yellow]No projects found.[/yellow]")
-            console.print("Create a new project with: [cyan]autocoder create[/cyan]")
+            console.print("Create a new project with: [cyan]autocoder create project[/cyan]")
             return
 
         # Create table
@@ -164,8 +181,49 @@ def list():
     except httpx.HTTPError as e:
         console.print(f"[red]Error:[/red] Could not fetch projects: {e}")
         console.print("Make sure the AutoCoder API server is running.")
+        raise typer.Exit(code=1)
     except Exception as e:
         console.print(f"[red]Error:[/red] {e}")
+        raise typer.Exit(code=1)
+
+
+@app.command()
+def delete(
+    project_id: int = typer.Argument(..., help="Project ID to delete"),
+    force: bool = typer.Option(False, "--force", "-f", help="Skip confirmation"),
+):
+    """
+    Delete a project.
+
+    Permanently deletes a project and all its data.
+
+    Examples:
+        autocoder delete 1
+        autocoder delete 1 --force
+    """
+    import httpx
+    from rich.prompt import Confirm
+
+    if not force:
+        if not Confirm.ask(f"[bold red]Are you sure you want to delete project {project_id}?[/bold red] This cannot be undone.", default=False):
+            console.print("[yellow]Delete cancelled[/yellow]")
+            return
+
+    try:
+        response = httpx.delete(
+            f"http://localhost:8000/api/v1/projects/{project_id}",
+            timeout=30.0
+        )
+        response.raise_for_status()
+
+        console.print(f"[green]✓[/green] Project {project_id} deleted successfully")
+
+    except httpx.HTTPError as e:
+        console.print(f"[red]Error:[/red] Could not delete project: {e}")
+        raise typer.Exit(code=1)
+    except Exception as e:
+        console.print(f"[red]Error:[/red] {e}")
+        raise typer.Exit(code=1)
 
 
 @app.callback()
