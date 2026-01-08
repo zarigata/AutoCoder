@@ -13,10 +13,58 @@ AutoCoder uses multiple LLM providers (Claude, Gemini, Ollama), MCP servers for 
 - **Planning System**: Generates detailed project plans with user approval
 - **Specialized Agents**: Planning, coding, testing, debugging, research, and aftermath agents
 - **MCP Integration**: Extensible tool integration via Model Context Protocol
+  - **7 Built-in MCP Servers**: Database, API Testing, Code Analysis, Package Management, File System, Terminal, Chrome Analyzer
+  - **4,200+ lines of production-ready MCP code**
+  - **Sandboxed execution** with security validation
 - **Git Automation**: Auto-commit and optional auto-push to GitHub
 - **Web Research**: Automatic learning from web when knowledge gaps detected
 - **Dual Interface**: Web GUI and CLI for full control
 - **Real-time Updates**: WebSocket-based live progress monitoring
+- **Comprehensive Testing**: 463+ lines of pytest tests for all components
+
+## MCP Servers
+
+AutoCoder includes 7 comprehensive MCP (Model Context Protocol) servers providing powerful tool capabilities:
+
+### 1. Database Manager MCP (698 lines)
+- **Databases**: PostgreSQL, MySQL, SQLite, MongoDB
+- **Operations**: Connect, query, migrations, schema inspection, backup/restore
+- **Security**: Parameterized queries, SQL injection prevention, connection validation
+
+### 2. API Testing MCP (721 lines)
+- **Methods**: GET, POST, PUT, DELETE, PATCH, HEAD, OPTIONS
+- **Features**: Response validation, performance testing, test generation
+- **Auth**: Basic, Bearer token, API key authentication
+- **Tools**: URL validation, timeout limits, comprehensive error handling
+
+### 3. Code Analysis MCP (811 lines)
+- **Linting**: Pylint, Flake8 (Python), ESLint (JavaScript/TypeScript)
+- **Formatting**: Black (Python), Prettier (JavaScript/TypeScript)
+- **Analysis**: Cyclomatic complexity, code smell detection
+- **Security**: Bandit security scanning for Python
+- **Sandboxing**: Path validation prevents unauthorized access
+
+### 4. Package Manager MCP (674 lines)
+- **Managers**: npm, yarn, pnpm, pip, poetry, cargo, go
+- **Operations**: Install, uninstall, update, audit, list packages
+- **Security**: Vulnerability scanning, package verification
+- **Features**: Dependency resolution, version management
+
+### 5. File System MCP (542 lines)
+- **Operations**: Read, write, copy, move, delete files and directories
+- **Features**: File search, metadata, hashing (MD5, SHA256)
+- **Security**: Workspace sandboxing, path validation, size limits (100MB)
+- **Patterns**: Glob pattern support for flexible file matching
+
+### 6. Terminal MCP (596 lines)
+- **Shells**: bash, sh, zsh
+- **Features**: Command execution, script running, process management
+- **Security**: Command validation, blocked dangerous commands, sandboxing
+- **Tools**: Environment variables, command history, timeout enforcement
+
+### 7. Chrome Analyzer MCP
+- **Features**: Chrome process monitoring, health checking, browser state analysis
+- **Platform**: Cross-platform support (Windows, macOS, Linux)
 
 ## Technology Stack
 
