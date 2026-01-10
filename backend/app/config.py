@@ -20,7 +20,7 @@ class Settings(BaseSettings):
     WORKSPACE_ROOT: str = os.getenv("WORKSPACE_ROOT", str(Path.home() / "autocoder-workspace"))
     
     # Database (stored in workspace, not in AutoCoder directory)
-    DATABASE_URL: str = os.getenv("DATABASE_URL", f"sqlite:///{Path.home() / 'autocoder-workspace' / 'autocoder.db'}")
+    DATABASE_URL: str = os.getenv("DATABASE_URL", f"sqlite+aiosqlite:///{Path.home() / 'autocoder-workspace' / 'autocoder.db'}")
     
     # Directories (all in workspace)
     LOG_DIR: str = os.getenv("LOG_DIR", str(Path.home() / "autocoder-workspace" / "logs"))
@@ -34,7 +34,8 @@ class Settings(BaseSettings):
 
     # FastAPI Configuration
     api_host: str = Field(default="0.0.0.0", alias="API_HOST")
-    api_port: int = Field(default=8000, alias="API_PORT")
+    # Default dev port 9000 because port 8000 is blocked in this environment
+    api_port: int = Field(default=9000, alias="API_PORT")
     api_reload: bool = Field(default=True, alias="API_RELOAD")
 
     # Frontend URL (for CORS)

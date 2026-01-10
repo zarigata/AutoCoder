@@ -26,6 +26,15 @@ class AgentType(str, Enum):
     AFTERMATH = "aftermath"
     ORCHESTRATOR = "orchestrator"
 
+    # New specialized agents
+    ARCHITECTURE = "architecture"
+    DEVOPS = "devops"
+    SECURITY = "security"
+    DOCUMENTATION = "documentation"
+    PERFORMANCE = "performance"
+    UIUX = "uiux"
+    DATABASE = "database"
+
 
 class AgentCapability(str, Enum):
     """Capabilities that agents can have."""
@@ -40,6 +49,20 @@ class AgentCapability(str, Enum):
     DOCUMENTATION = "documentation"
     PLANNING = "planning"
     REVIEW = "review"
+
+    # New capabilities for specialized agents
+    ARCHITECTURE_DESIGN = "architecture_design"
+    SYSTEM_DESIGN = "system_design"
+    INFRASTRUCTURE = "infrastructure"
+    DEPLOYMENT = "deployment"
+    SECURITY_AUDIT = "security_audit"
+    VULNERABILITY_SCAN = "vulnerability_scan"
+    PERFORMANCE_ANALYSIS = "performance_analysis"
+    OPTIMIZATION = "optimization"
+    UI_DESIGN = "ui_design"
+    UX_ANALYSIS = "ux_analysis"
+    DATABASE_DESIGN = "database_design"
+    SCHEMA_OPTIMIZATION = "schema_optimization"
 
 
 @dataclass

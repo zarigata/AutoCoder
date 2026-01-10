@@ -78,7 +78,8 @@ interface ProjectState {
   stopExecution: (executionId: string) => Promise<void>;
 }
 
-const API_BASE = 'http://localhost:8000/api/v1';
+// Use relative URL so it goes through nginx proxy
+const API_BASE = '/api/v1';
 
 export const useProjectStore = create<ProjectState>()(
   devtools(

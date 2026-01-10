@@ -110,7 +110,7 @@ export const PlanGenerationView: React.FC<PlanGenerationViewProps> = ({
     ];
 
     let currentDelay = 0;
-    const timeouts: NodeJS.Timeout[] = [];
+    const timeouts: ReturnType<typeof setTimeout>[] = [];
 
     sequence.forEach((step, index) => {
       currentDelay += step.delay;

@@ -8,6 +8,47 @@ from app.websocket.manager import manager
 router = APIRouter()
 
 
+@router.websocket("/ws/")
+async def global_websocket_endpoint(websocket: WebSocket):
+    """
+    Global WebSocket connection for general updates.
+    For project-specific updates, use /ws/{project_id}.
+    """
+    await websocket.accept()
+
+    try:
+        # Send welcome message
+        await websocket.send_json({
+            "type": "connected",
+            "message": "Connected to AutoCoder",
+        })
+
+        # Keep connection alive and handle incoming messages
+        while True:
+            try:
+                # Receive messages from client
+                data = await websocket.receive_json()
+
+                # Handle different message types
+                message_type = data.get("type")
+
+                if message_type == "ping":
+                    await websocket.send_json({"type": "pong"})
+
+            except WebSocketDisconnect:
+                break
+            except Exception as e:
+                print(f"Error handling websocket message: {e}")
+                await websocket.send_json(
+                    {"type": "error", "message": str(e)}
+                )
+    finally:
+        try:
+            await websocket.close()
+        except:
+            pass
+
+
 @router.websocket("/ws/{project_id}")
 async def websocket_endpoint(websocket: WebSocket, project_id: str):
     """

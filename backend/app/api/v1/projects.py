@@ -36,17 +36,15 @@ async def list_projects(db: AsyncSession = Depends(get_db)):
     """List all projects."""
     result = await db.execute(select(Project))
     projects = result.scalars().all()
-    return {
-        "projects": [
-            {
-                "id": p.id,
-                "name": p.name,
-                "state": p.state.value,
-                "created_at": p.created_at.isoformat(),
-            }
-            for p in projects
-        ]
-    }
+    return [
+        {
+            "id": p.id,
+            "name": p.name,
+            "state": p.state.value,
+            "created_at": p.created_at.isoformat(),
+        }
+        for p in projects
+    ]
 
 
 @router.get("/{project_id}", response_model=ProjectResponse)

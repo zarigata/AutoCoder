@@ -39,7 +39,10 @@ export const useWebSocket = ({
       return;
     }
 
-    const ws = new WebSocket(`ws://localhost:8000/ws/${projectId}`);
+    // Use current host for WebSocket connection (works with nginx proxy)
+    const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+    const wsUrl = `${protocol}//${window.location.host}/ws/${projectId}`;
+    const ws = new WebSocket(wsUrl);
 
     ws.onopen = () => {
       console.log('WebSocket connected');

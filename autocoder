@@ -1,0 +1,42 @@
+#!/bin/bash
+# AutoCoder CLI Wrapper
+
+COMMAND="$1"
+shift
+
+if [ -z "$COMMAND" ] || [ "$COMMAND" == "--help" ]; then
+    echo "AutoCoder CLI"
+    echo "Usage:"
+    echo "  ./autocoder start          # Start the servers (Local mode)"
+    echo "  ./autocoder create ...     # Create a project"
+    echo "  ./autocoder cleanup        # Remove temporary logs and cache"
+    echo "  ./autocoder --help         # Show this help"
+    exit 0
+fi
+
+if [ "$COMMAND" == "start" ]; then
+    ./start_local.sh
+    exit 0
+fi
+
+if [ "$COMMAND" == "cleanup" ]; then
+    echo "Cleaning up workspace..."
+    rm -f *.log
+    rm -rf ~/autocoder-workspace/cache/*
+    echo "Cleanup complete."
+    exit 0
+fi
+
+# Pass other commands to the backend CLI
+# Check if Docker container is running
+if docker ps -q -f name=autocoder-backend > /dev/null 2>&1; then
+    docker exec -it autocoder-backend python -m cli.main "$COMMAND" "$@"
+else
+    # Run locally
+    cd backend
+    if [ -d "venv" ]; then
+        source venv/bin/activate
+    fi
+    export PYTHONPATH=$PYTHONPATH:.
+    python3 -m cli.main "$COMMAND" "$@"
+fi

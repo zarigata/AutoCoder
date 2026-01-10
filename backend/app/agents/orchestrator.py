@@ -1,18 +1,27 @@
 """
 Agent Orchestrator - Routes tasks to specialized agents and manages execution.
-Coordinates between planning, coding, testing, debugging, research, and aftermath agents.
+Coordinates between all specialized agents including planning, coding, testing,
+debugging, research, aftermath, architecture, devops, security, documentation,
+performance, UI/UX, and database agents.
 """
 
 import asyncio
 from typing import Dict, List, Optional, Tuple
 
 from app.agents.aftermath import AftermathAgent
+from app.agents.architecture import ArchitectureAgent
 from app.agents.base import AgentContext, AgentResult, AgentType, BaseAgent
 from app.agents.coder import CoderAgent
+from app.agents.database import DatabaseAgent
 from app.agents.debugger import DebuggerAgent
+from app.agents.devops import DevOpsAgent
+from app.agents.documentation import DocumentationAgent
+from app.agents.performance import PerformanceAgent
 from app.agents.planner import PlanningAgent
 from app.agents.researcher import ResearchAgent
+from app.agents.security import SecurityAgent
 from app.agents.tester import TesterAgent
+from app.agents.uiux import UIUXAgent
 from app.storage.models import Task, TaskStatus, TaskType
 
 
@@ -35,14 +44,23 @@ class AgentOrchestrator:
         Args:
             cache_dir: Cache directory for research agent
         """
-        # Initialize all specialized agents
+        # Initialize all specialized agents (13 total: 6 original + 7 new)
         self.agents: Dict[AgentType, BaseAgent] = {
+            # Original 6 agents
             AgentType.PLANNING: PlanningAgent(),
             AgentType.CODER: CoderAgent(),
             AgentType.TESTER: TesterAgent(),
             AgentType.DEBUGGER: DebuggerAgent(),
             AgentType.RESEARCH: ResearchAgent(cache_dir=cache_dir),
             AgentType.AFTERMATH: AftermathAgent(),
+            # New 7 specialized agents
+            AgentType.ARCHITECTURE: ArchitectureAgent(),
+            AgentType.DEVOPS: DevOpsAgent(),
+            AgentType.SECURITY: SecurityAgent(),
+            AgentType.DOCUMENTATION: DocumentationAgent(),
+            AgentType.PERFORMANCE: PerformanceAgent(),
+            AgentType.UIUX: UIUXAgent(),
+            AgentType.DATABASE: DatabaseAgent(),
         }
 
         # Track agent usage statistics

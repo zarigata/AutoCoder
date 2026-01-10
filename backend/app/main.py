@@ -1,8 +1,6 @@
-"""
-FastAPI main application entry point.
-Configures routes, middleware, and application lifecycle.
-"""
-
+print("DEBUG: main.py is being executed")
+import sys
+print(f"DEBUG: Python version: {sys.version}")
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
@@ -102,20 +100,22 @@ async def health():
 
 
 # Include routers
-from app.api.v1 import projects, llm, mcp, git, research
+from app.api.v1 import projects, llm, mcp
+from app.api.v1 import settings as settings_api  # Rename to avoid conflict with config.settings
 from app.api import websocket
 
 app.include_router(projects.router, prefix="/api/v1")
 app.include_router(llm.router, prefix="/api/v1")
 app.include_router(mcp.router, prefix="/api/v1")
-app.include_router(git.router, prefix="/api/v1")
-app.include_router(research.router, prefix="/api/v1")
+app.include_router(settings_api.router, prefix="/api/v1")
+# app.include_router(git.router, prefix="/api/v1")  # Disabled - Phase 7 pending
+# app.include_router(research.router, prefix="/api/v1")  # Disabled - Phase 8 pending
 app.include_router(websocket.router)
 
 # Additional routers will be added in later phases:
-# from app.api.v1 import tasks, execution
-# app.include_router(tasks.router, prefix="/api/v1")
-# app.include_router(execution.router, prefix="/api/v1")
+from app.api.v1 import tasks, execution
+app.include_router(tasks.router, prefix="/api/v1")
+app.include_router(execution.router, prefix="/api/v1")
 
 
 if __name__ == "__main__":

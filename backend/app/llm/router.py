@@ -12,10 +12,14 @@ from app.llm.claude import ClaudeClient
 from app.llm.ollama import OllamaClient
 
 # Try to import Gemini, but handle Python 3.14 compatibility issues
+GEMINI_AVAILABLE = False
+GeminiClient = None
 try:
+    print("DEBUG: Attempting to import GeminiClient...")
     from app.llm.gemini import GeminiClient
     GEMINI_AVAILABLE = True
-except Exception as e:
+    print("DEBUG: GeminiClient imported successfully")
+except BaseException as e:
     print(f"Warning: Gemini client not available (Python 3.14 compatibility issue): {e}")
     GEMINI_AVAILABLE = False
     GeminiClient = None

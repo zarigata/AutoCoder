@@ -32,7 +32,7 @@ const COMMANDS = [
 ];
 
 export const ChatInterface: React.FC<ChatInterfaceProps> = ({
-  projectId,
+  projectId: _projectId,
   onSendMessage,
   messages,
 }) => {

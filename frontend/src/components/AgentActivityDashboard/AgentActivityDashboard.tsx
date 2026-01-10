@@ -32,7 +32,7 @@ interface AgentActivityDashboardProps {
 }
 
 export const AgentActivityDashboard: React.FC<AgentActivityDashboardProps> = ({
-  projectId,
+  projectId: _projectId,
   agents,
   tasks,
   onPause,

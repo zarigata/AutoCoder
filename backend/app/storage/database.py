@@ -14,7 +14,7 @@ from app.storage.models import Base
 
 # Create async engine
 engine = create_async_engine(
-    settings.database_url,
+    settings.DATABASE_URL,
     echo=settings.log_level == "DEBUG",
     poolclass=NullPool,  # SQLite doesn't need connection pooling
     connect_args={"check_same_thread": False},  # SQLite specific

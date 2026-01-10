@@ -116,3 +116,93 @@ async def get_usage_stats(project_id: str | None = None):
         return stats
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
+
+
+@router.post("/test/{provider}")
+async def test_provider(provider: str):
+    """
+    Test a specific LLM provider with a simple request.
+
+    Args:
+        provider: Provider name (ollama, gemini, claude)
+
+    Returns:
+        Test result with success status and details
+    """
+    from app.llm.base import LLMProvider
+
+    # Map provider string to enum
+    provider_map = {
+        "ollama": LLMProvider.OLLAMA,
+        "gemini": LLMProvider.GEMINI,
+        "claude": LLMProvider.CLAUDE,
+    }
+
+    if provider.lower() not in provider_map:
+        raise HTTPException(
+            status_code=400,
+            detail=f"Invalid provider. Must be one of: {list(provider_map.keys())}"
+        )
+
+    provider_enum = provider_map[provider.lower()]
+
+    # Check if provider exists
+    if provider_enum not in llm_router.providers:
+        return {
+            "success": False,
+            "provider": provider,
+            "message": f"{provider} is not configured. Please add API key in .env file.",
+            "available": False,
+        }
+
+    # Test the provider
+    client = llm_router.providers[provider_enum]
+
+    try:
+        # Check availability first
+        available = await client.check_availability()
+
+        if not available:
+            return {
+                "success": False,
+                "provider": provider,
+                "message": f"{provider} is configured but not available. Check connection and API key.",
+                "available": False,
+            }
+
+        # Try a simple generation
+        test_request = LLMRequest(
+            prompt="Say 'Hello' in one word",
+            max_tokens=10,
+            temperature=0.0,
+        )
+
+        response = await client.generate(test_request)
+
+        if response.success:
+            return {
+                "success": True,
+                "provider": provider,
+                "model": response.model,
+                "message": f"{provider} is working correctly!",
+                "available": True,
+                "test_response": response.content[:50],  # First 50 chars
+                "latency_ms": response.latency_ms,
+            }
+        else:
+            return {
+                "success": False,
+                "provider": provider,
+                "message": f"{provider} test failed: {response.error_message}",
+                "available": False,
+                "error": response.error_message,
+            }
+
+    except Exception as e:
+        return {
+            "success": False,
+            "provider": provider,
+            "message": f"{provider} test error: {str(e)}",
+            "available": False,
+            "error": str(e),
+        }
