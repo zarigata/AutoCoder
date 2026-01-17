@@ -124,18 +124,32 @@
                             </div>
                         </div>
                     </div>
-                    <div class="panel-header">AGENTIC LOOP</div>
-                    <div class="loop-controls">
-                        <button class="control-btn" id="startLoopBtn">START LOOP</button>
-                        <button class="control-btn" id="stopLoopBtn" disabled>STOP LOOP</button>
-                        <div class="loop-status" id="loopStatus">
-                            <div class="status-item">
-                                <span>Iterations:</span>
-                                <span id="loopIterations">0</span>
+                    <div class="panel-section">
+                        <div class="section-header">AGENTIC LOOP</div>
+                        <div class="endless-mode-toggle">
+                            <label class="toggle-switch">
+                                <input type="checkbox" id="endlessModeToggle">
+                                <span class="toggle-slider"></span>
+                            </label>
+                            <span class="toggle-label">
+                                <span class="endless-icon">∞</span> ENDLESS MODE
+                                <span class="endless-hint">AI never stops improving</span>
+                            </span>
+                        </div>
+                        <button class="btn-primary" id="startLoopBtn">START LOOP</button>
+                        <button class="btn-secondary" id="stopLoopBtn" disabled>STOP LOOP</button>
+                        <div class="loop-stats">
+                            <div class="stat-item">
+                                <span class="stat-label">Iterations:</span>
+                                <span class="stat-value" id="loopIterations">0</span>
                             </div>
-                            <div class="status-item">
-                                <span>Success Rate:</span>
-                                <span id="loopSuccessRate">0%</span>
+                            <div class="stat-item">
+                                <span class="stat-label">Success Rate:</span>
+                                <span class="stat-value" id="loopSuccessRate">0%</span>
+                            </div>
+                            <div class="stat-item" id="qualityScoreStat" style="display: none;">
+                                <span class="stat-label">Quality:</span>
+                                <span class="stat-value" id="qualityScore">0.0/10</span>
                             </div>
                         </div>
                     </div>

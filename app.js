@@ -19,7 +19,9 @@ class AutoCoderIDE {
             iterations: 0,
             maxIterations: 10,
             successCount: 0,
-            failCount: 0
+            failCount: 0,
+            endlessMode: false,
+            qualityScore: 0
         };
         this.chatHistory = [];
         this.init();
@@ -28,10 +30,19 @@ class AutoCoderIDE {
     init() {
         this.setupEventListeners();
         this.startClock();
-        this.checkBackendConnection();
-        this.loadProjects();
         this.initializeAgents();
-        setInterval(() => this.checkBackendConnection(), 30000);
+        
+        // Check connection immediately and repeatedly until connected
+        this.checkBackendConnection();
+        const connectionInterval = setInterval(async () => {
+            const connected = await this.checkBackendConnection();
+            if (connected) {
+                this.loadProjects();
+                clearInterval(connectionInterval);
+                // Then check every 30 seconds
+                setInterval(() => this.checkBackendConnection(), 30000);
+            }
+        }, 1000); // Check every second until connected
     }
 
     loadConfig() {
@@ -84,6 +95,24 @@ class AutoCoderIDE {
         // Agentic loop
         document.getElementById('startLoopBtn').addEventListener('click', () => this.startAgenticLoop());
         document.getElementById('stopLoopBtn').addEventListener('click', () => this.stopAgenticLoop());
+        
+        // Endless Mode toggle
+        const endlessToggle = document.getElementById('endlessModeToggle');
+        if (endlessToggle) {
+            endlessToggle.addEventListener('change', (e) => {
+                this.agenticLoop.endlessMode = e.target.checked;
+                const qualityScoreStat = document.getElementById('qualityScoreStat');
+                if (qualityScoreStat) {
+                    qualityScoreStat.style.display = e.target.checked ? 'flex' : 'none';
+                }
+                
+                if (e.target.checked) {
+                    this.addChatMessage('system', '∞ ENDLESS MODE ACTIVATED - AI will continuously improve until perfection', 'success');
+                } else {
+                    this.addChatMessage('system', 'Endless Mode deactivated - Loop will stop when task is complete', 'info');
+                }
+            });
+        }
 
         // Sidebar tabs
         document.querySelectorAll('.sidebar-tab').forEach(tab => {
@@ -987,29 +1016,36 @@ class AutoCoderIDE {
         `);
     }
 
-async loadProjects() {
-const treeElement = document.getElementById('fileTree');
-treeElement.innerHTML = '<div class="tree-loading">Loading projects...</div>';
+    async loadProjects() {
+        const treeElement = document.getElementById('fileTree');
+        treeElement.innerHTML = '<div class="tree-loading">Loading projects...</div>';
 
-try {
-// Try to load from enhanced API first
-const response = await fetch(`${this.config.backendUrl}/api/v2/projects/list`);
-if (response.ok) {
-const data = await response.json();
-if (data.success && data.projects) {
-this.projects = data.projects;
-this.renderProjectsView();
-return;
-}
-}
-} catch (error) {
-console.log('Enhanced API not available, trying legacy...');
-}
+        // Try enhanced API first
+        try {
+            const response = await fetch(`${this.config.backendUrl}/api/v2/projects/list`);
+            if (response.ok) {
+                const data = await response.json();
+                if (data.success && data.projects) {
+                    this.projects = data.projects;
+                    this.renderProjectsView();
+                    return;
+                }
+            }
+        } catch (error) {
+            console.log('Enhanced API not available, trying legacy...', error);
+        }
 
-// Fallback to legacy file list
-try {
-const response = await fetch(`${this.config.backendUrl}/files/list`);
-const data = await response.json();
+        // Fallback to legacy file list
+        try {
+            const response = await fetch(`${this.config.backendUrl}/files/list`);
+            if (response.ok) {
+                const data = await response.json();
+                this.projects = data.projects || [];
+            }
+        } catch (error) {
+            console.error('Failed to load legacy projects:', error);
+        }
+
         treeElement.innerHTML = '';
 
         if (this.projects.length === 0) {
@@ -1220,4 +1256,5 @@ const data = await response.json();
 }
 
 // Initialize the IDE
-const ide = new AutoCoderIDE();
+window.autocoderIDE = new AutoCoderIDE();
+const ide = window.autocoderIDE; // Keep backward compatibility

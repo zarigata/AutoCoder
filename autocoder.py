@@ -44,6 +44,15 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+# Health check endpoint
+@app.get("/health")
+async def health_check():
+    return {
+        "status": "healthy",
+        "version": "2.0",
+        "ollama_url": "http://localhost:11434"
+    }
+
 # ============================================================================
 # FILE OPERATION TOOLS - Create, edit, and manage files (like Aider/Cursor)
 # ============================================================================
