@@ -1,0 +1,429 @@
+/**
+ * Enhanced UI Styles for Docker and Decisive Loop Components
+ */
+
+/* Workspace Panel */
+.workspace-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 15px;
+    background: rgba(0, 255, 0, 0.05);
+    border-bottom: 1px solid rgba(0, 255, 0, 0.2);
+}
+
+.workspace-header h3 {
+    margin: 0;
+    color: var(--accent-primary);
+    font-size: 16px;
+}
+
+.project-language {
+    padding: 4px 12px;
+    background: rgba(0, 170, 255, 0.2);
+    border: 1px solid rgba(0, 170, 255, 0.4);
+    border-radius: 4px;
+    font-size: 11px;
+    font-weight: bold;
+}
+
+.verified-badge {
+    padding: 4px 12px;
+    background: rgba(0, 255, 0, 0.2);
+    border: 1px solid rgba(0, 255, 0, 0.4);
+    border-radius: 4px;
+    font-size: 11px;
+    color: #00ff00;
+}
+
+.workspace-stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    padding: 15px;
+    background: rgba(0, 0, 0, 0.3);
+}
+
+.stat-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 10px;
+    background: rgba(255, 255, 255, 0.02);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 4px;
+}
+
+.stat-label {
+    font-size: 11px;
+    color: #888;
+    margin-bottom: 5px;
+}
+
+.stat-value {
+    font-size: 18px;
+    font-weight: bold;
+    color: var(--accent-primary);
+}
+
+/* Container Info */
+.container-info {
+    margin: 15px;
+    padding: 15px;
+    background: rgba(0, 170, 255, 0.05);
+    border: 1px solid rgba(0, 170, 255, 0.2);
+    border-radius: 4px;
+}
+
+.container-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 10px;
+}
+
+.container-icon {
+    font-size: 24px;
+}
+
+.container-status {
+    font-weight: bold;
+    font-size: 14px;
+}
+
+.preview-url {
+    margin: 10px 0;
+    padding: 8px;
+    background: rgba(0, 0, 0, 0.3);
+    border-radius: 4px;
+}
+
+.preview-url a {
+    color: var(--accent-primary);
+    text-decoration: none;
+    font-family: 'Courier New', monospace;
+    font-size: 12px;
+}
+
+.preview-url a:hover {
+    text-decoration: underline;
+}
+
+.container-ports {
+    margin-top: 10px;
+    font-size: 12px;
+}
+
+.port-mapping {
+    display: inline-block;
+    margin: 5px 5px 0 0;
+    padding: 4px 8px;
+    background: rgba(0, 0, 0, 0.3);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 3px;
+    font-family: 'Courier New', monospace;
+}
+
+/* Workspace Actions */
+.workspace-actions {
+    display: flex;
+    gap: 10px;
+    padding: 15px;
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.action-btn {
+    flex: 1;
+    padding: 10px;
+    background: rgba(0, 255, 0, 0.1);
+    border: 1px solid rgba(0, 255, 0, 0.3);
+    color: var(--accent-primary);
+    cursor: pointer;
+    border-radius: 4px;
+    font-size: 12px;
+    font-weight: bold;
+    transition: all 0.2s;
+}
+
+.action-btn:hover {
+    background: rgba(0, 255, 0, 0.2);
+    border-color: rgba(0, 255, 0, 0.5);
+}
+
+.action-btn.primary {
+    background: rgba(0, 170, 255, 0.2);
+    border-color: rgba(0, 170, 255, 0.4);
+    color: #00aaff;
+}
+
+.action-btn.primary:hover {
+    background: rgba(0, 170, 255, 0.3);
+}
+
+.action-btn.danger {
+    background: rgba(255, 0, 0, 0.2);
+    border-color: rgba(255, 0, 0, 0.4);
+    color: #ff0000;
+}
+
+.action-btn.danger:hover {
+    background: rgba(255, 0, 0, 0.3);
+}
+
+.workspace-path {
+    padding: 10px 15px;
+    background: rgba(0, 0, 0, 0.3);
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.workspace-path small {
+    color: #888;
+    font-family: 'Courier New', monospace;
+    font-size: 11px;
+}
+
+/* Loop Progress Panel */
+.loop-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 15px;
+    background: rgba(170, 0, 255, 0.05);
+    border-bottom: 1px solid rgba(170, 0, 255, 0.2);
+}
+
+.loop-header h3 {
+    margin: 0;
+    color: #aa00ff;
+    font-size: 16px;
+}
+
+.loop-status {
+    font-weight: bold;
+    font-size: 14px;
+}
+
+.loop-progress {
+    padding: 20px 15px;
+}
+
+.progress-bar {
+    width: 100%;
+    height: 20px;
+    background: rgba(0, 0, 0, 0.5);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+.progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #00ff00, #00aaff);
+    transition: width 0.5s ease;
+    border-radius: 10px;
+}
+
+.progress-text {
+    margin-top: 10px;
+    text-align: center;
+    color: var(--accent-primary);
+    font-size: 14px;
+    font-weight: bold;
+}
+
+.loop-stats {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+    padding: 15px;
+    background: rgba(0, 0, 0, 0.3);
+}
+
+.loop-stat {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px;
+    background: rgba(255, 255, 255, 0.02);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 4px;
+}
+
+.stat-icon {
+    font-size: 20px;
+}
+
+.loop-stat .stat-label {
+    flex: 1;
+    font-size: 12px;
+    color: #888;
+}
+
+.loop-stat .stat-value {
+    font-size: 16px;
+    font-weight: bold;
+    color: var(--accent-primary);
+}
+
+.loop-actions {
+    padding: 15px;
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+/* File Tree with Status */
+.file-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 12px;
+    cursor: pointer;
+    transition: background 0.2s;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.file-item:hover {
+    background: rgba(0, 255, 0, 0.05);
+}
+
+.file-status {
+    font-size: 14px;
+    font-weight: bold;
+}
+
+.file-icon {
+    font-size: 16px;
+}
+
+.file-name {
+    flex: 1;
+    color: var(--text-primary);
+    font-size: 13px;
+}
+
+.file-size {
+    color: #888;
+    font-size: 11px;
+    font-family: 'Courier New', monospace;
+}
+
+/* Container Terminal */
+.terminal-header {
+    padding: 10px 15px;
+    background: rgba(0, 170, 255, 0.1);
+    border-bottom: 1px solid rgba(0, 170, 255, 0.3);
+    color: #00aaff;
+    font-weight: bold;
+    font-size: 12px;
+}
+
+#containerTerminalOutput {
+    height: 300px;
+    overflow-y: auto;
+    padding: 15px;
+    background: rgba(0, 0, 0, 0.5);
+    font-family: 'Courier New', monospace;
+    font-size: 13px;
+}
+
+.terminal-input-area {
+    padding: 10px 15px;
+    background: rgba(0, 0, 0, 0.3);
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+#containerTerminalInput {
+    width: 100%;
+    padding: 10px;
+    background: rgba(0, 0, 0, 0.5);
+    border: 1px solid rgba(0, 255, 0, 0.3);
+    color: var(--text-primary);
+    font-family: 'Courier New', monospace;
+    font-size: 13px;
+    border-radius: 4px;
+}
+
+#containerTerminalInput:focus {
+    outline: none;
+    border-color: rgba(0, 255, 0, 0.6);
+}
+
+/* Notifications */
+.notification {
+    position: fixed;
+    top: 80px;
+    right: -400px;
+    padding: 15px 20px;
+    background: rgba(0, 0, 0, 0.95);
+    border: 1px solid rgba(0, 255, 0, 0.5);
+    border-radius: 4px;
+    color: var(--text-primary);
+    font-size: 14px;
+    z-index: 10000;
+    transition: right 0.3s ease;
+    max-width: 350px;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
+}
+
+.notification.show {
+    right: 20px;
+}
+
+.notification-success {
+    border-color: rgba(0, 255, 0, 0.5);
+    background: rgba(0, 100, 0, 0.3);
+}
+
+.notification-error {
+    border-color: rgba(255, 0, 0, 0.5);
+    background: rgba(100, 0, 0, 0.3);
+}
+
+.notification-warning {
+    border-color: rgba(255, 170, 0, 0.5);
+    background: rgba(100, 70, 0, 0.3);
+}
+
+.notification-info {
+    border-color: rgba(0, 170, 255, 0.5);
+    background: rgba(0, 70, 100, 0.3);
+}
+
+/* Empty State */
+.empty-state {
+    padding: 40px 20px;
+    text-align: center;
+    color: #888;
+    font-size: 14px;
+}
+
+/* Workspace Panel Container */
+#workspacePanel {
+    background: rgba(0, 0, 0, 0.2);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 4px;
+    overflow: hidden;
+}
+
+/* Loop Progress Panel Container */
+#loopProgressPanel {
+    background: rgba(0, 0, 0, 0.2);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 4px;
+    overflow: hidden;
+    margin-top: 15px;
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+    .workspace-stats {
+        grid-template-columns: 1fr;
+    }
+    
+    .loop-stats {
+        grid-template-columns: 1fr;
+    }
+    
+    .workspace-actions {
+        flex-direction: column;
+    }
+}

@@ -1,0 +1,51 @@
+===============================================
+AUTOCODER - MANUAL START INSTRUCTIONS
+===============================================
+
+STEP 1: Start Ollama (if not running)
+--------------------------------------
+In a terminal:
+    ollama serve
+
+Keep this terminal open.
+
+
+STEP 2: Start AutoCoder Server
+-------------------------------
+In a NEW terminal, run ONE of these commands:
+
+Option A (Simple):
+    cd /run/media/zarigata/42A0B8BDA0B8B8AD/ARTIFICIAL-INTELIGENCE/AutoCoder/frontend
+    python3 -m uvicorn demo_backend:app --host 0.0.0.0 --port 8000
+
+Option B (With reload):
+    cd /run/media/zarigata/42A0B8BDA0B8B8AD/ARTIFICIAL-INTELIGENCE/AutoCoder/frontend
+    python3 -m uvicorn demo_backend:app --host 0.0.0.0 --port 8000 --reload
+
+
+STEP 3: Open Browser
+--------------------
+Go to: http://localhost:8000/enhanced_app.html
+
+
+STEP 4: Test Features
+---------------------
+1. Type in chat: create project test-app
+2. Type in chat: Create a Python function to calculate fibonacci
+3. Check workspace/projects/ folder for generated files
+
+
+===============================================
+WHAT WAS FIXED
+===============================================
+
+✅ Project folders - Each project gets isolated folder
+✅ Real AI - Uses actual Ollama API (not mock)
+✅ File organization - Files saved to workspace/projects/<name>/
+
+===============================================
+
+If you see errors about missing packages:
+    pip install fastapi uvicorn httpx pydantic
+
+===============================================

@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AutoCoder V2.0 - Agentic IDE</title>
+    <link rel="stylesheet" href="enhanced_styles.css">
+</head>
+<body>
+    <!-- Main Container -->
+    <div class="app-container">
+        <!-- Top Bar -->
+        <div class="top-bar">
+            <div class="logo">
+                <span class="logo-text">AUTOCODER V2.0</span>
+                <span class="status-badge" id="connectionStatus">DISCONNECTED</span>
+            </div>
+            <div class="top-controls">
+                <button class="icon-btn" id="settingsBtn" title="Settings">⚙</button>
+                <button class="icon-btn" id="helpBtn" title="Help">?</button>
+                <span class="clock" id="clock">00:00:00</span>
+            </div>
+        </div>
+
+        <!-- Main Layout: Sidebar + Content -->
+        <div class="main-layout">
+            <!-- Left Sidebar: File Tree -->
+            <div class="sidebar left-sidebar" id="fileTreeSidebar">
+                <div class="sidebar-header">
+                    <span>FILE EXPLORER</span>
+                    <div class="sidebar-controls">
+                        <button class="icon-btn-sm" id="refreshTreeBtn" title="Refresh">↻</button>
+                        <button class="icon-btn-sm" id="newFileBtn" title="New File">+</button>
+                    </div>
+                </div>
+                <div class="file-tree" id="fileTree">
+                    <div class="tree-loading">Loading workspace...</div>
+                </div>
+            </div>
+
+            <!-- Center: Main Content Area -->
+            <div class="content-area">
+                <!-- Tab Bar for Multiple Editors -->
+                <div class="tab-bar" id="tabBar">
+                    <div class="tab active" data-tab="chat">
+                        <span>💬 CHAT</span>
+                        <button class="tab-close">×</button>
+                    </div>
+                </div>
+
+                <!-- Content Panels -->
+                <div class="content-panels">
+                    <!-- Chat Panel -->
+                    <div class="panel active" id="chatPanel">
+                        <div class="chat-container">
+                            <div class="chat-messages" id="chatMessages">
+                                <div class="system-message">
+                                    <div class="message-header">SYSTEM</div>
+                                    <div class="message-content">
+                                        <p>AutoCoder V2.0 - Agentic IDE Ready</p>
+                                        <p>Features: Multi-session orchestration, Agentic loops, Real-time execution</p>
+                                        <p>Type your task or use @ commands for advanced features</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="chat-input-area">
+                                <div class="input-toolbar">
+                                    <button class="tool-btn" id="attachFileBtn" title="Attach files">📎</button>
+                                    <button class="tool-btn" id="addContextBtn" title="Add context">@</button>
+                                    <button class="tool-btn" id="voiceInputBtn" title="Voice input">🎤</button>
+                                    <button class="tool-btn" id="templateBtn" title="Templates">📋</button>
+                                </div>
+                                <textarea id="chatInput" placeholder="Describe your coding task... Use @ for context, # for files, ! for commands"></textarea>
+                                <div class="input-actions">
+                                    <select id="modeSelect" class="mode-select">
+                                        <option value="auto">AUTO MODE</option>
+                                        <option value="agentic">AGENTIC LOOP</option>
+                                        <option value="composer">COMPOSER</option>
+                                        <option value="inline">INLINE EDIT</option>
+                                    </select>
+                                    <button id="sendBtn" class="send-btn">EXECUTE</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Code Editor Panel (Dynamic) -->
+                    <div class="panel" id="editorPanel" style="display: none;">
+                        <div class="editor-container">
+                            <div class="editor-toolbar">
+                                <span class="file-path" id="currentFilePath"></span>
+                                <div class="editor-actions">
+                                    <button class="tool-btn" id="formatBtn">Format</button>
+                                    <button class="tool-btn" id="diffBtn">Diff</button>
+                                    <button class="tool-btn" id="saveBtn">Save</button>
+                                </div>
+                            </div>
+                            <div class="editor-content">
+                                <textarea id="codeEditor" spellcheck="false"></textarea>
+                                <div class="line-numbers" id="lineNumbers"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Sidebar: Agent Activity & Tools -->
+            <div class="sidebar right-sidebar" id="agentSidebar">
+                <div class="sidebar-tabs">
+                    <button class="sidebar-tab active" data-panel="agents">AGENTS</button>
+                    <button class="sidebar-tab" data-panel="sessions">SESSIONS</button>
+                    <button class="sidebar-tab" data-panel="tools">TOOLS</button>
+                </div>
+
+                <!-- Agent Activity Panel -->
+                <div class="sidebar-panel active" id="agentsPanel">
+                    <div class="panel-header">ACTIVE AGENTS</div>
+                    <div class="agent-list" id="agentList">
+                        <div class="agent-item idle">
+                            <div class="agent-icon">🤖</div>
+                            <div class="agent-info">
+                                <div class="agent-name">Master Coordinator</div>
+                                <div class="agent-status">IDLE</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="panel-header">AGENTIC LOOP</div>
+                    <div class="loop-controls">
+                        <button class="control-btn" id="startLoopBtn">START LOOP</button>
+                        <button class="control-btn" id="stopLoopBtn" disabled>STOP LOOP</button>
+                        <div class="loop-status" id="loopStatus">
+                            <div class="status-item">
+                                <span>Iterations:</span>
+                                <span id="loopIterations">0</span>
+                            </div>
+                            <div class="status-item">
+                                <span>Success Rate:</span>
+                                <span id="loopSuccessRate">0%</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Sessions Panel -->
+                <div class="sidebar-panel" id="sessionsPanel">
+                    <div class="panel-header">ACTIVE SESSIONS</div>
+                    <div class="session-list" id="sessionList">
+                        <div class="empty-state">No active sessions</div>
+                    </div>
+                </div>
+
+                <!-- Tools Panel -->
+                <div class="sidebar-panel" id="toolsPanel">
+                    <div class="panel-header">AVAILABLE TOOLS</div>
+                    <div class="tools-list">
+                        <div class="tool-item">
+                            <input type="checkbox" id="tool-web-search" checked>
+                            <label for="tool-web-search">Web Search</label>
+                        </div>
+                        <div class="tool-item">
+                            <input type="checkbox" id="tool-terminal" checked>
+                            <label for="tool-terminal">Terminal</label>
+                        </div>
+                        <div class="tool-item">
+                            <input type="checkbox" id="tool-browser" checked>
+                            <label for="tool-browser">Browser</label>
+                        </div>
+                        <div class="tool-item">
+                            <input type="checkbox" id="tool-git" checked>
+                            <label for="tool-git">Git Operations</label>
+                        </div>
+                        <div class="tool-item">
+                            <input type="checkbox" id="tool-lint" checked>
+                            <label for="tool-lint">Linting</label>
+                        </div>
+                        <div class="tool-item">
+                            <input type="checkbox" id="tool-test" checked>
+                            <label for="tool-test">Test Runner</label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Bottom Panel: Terminal & Output -->
+        <div class="bottom-panel" id="bottomPanel">
+            <div class="panel-tabs">
+                <button class="panel-tab active" data-panel="terminal">TERMINAL</button>
+                <button class="panel-tab" data-panel="output">OUTPUT</button>
+                <button class="panel-tab" data-panel="problems">PROBLEMS</button>
+                <button class="panel-tab" data-panel="debug">DEBUG</button>
+                <button class="panel-tab-close" id="closeBottomPanel">×</button>
+            </div>
+            <div class="panel-content">
+                <!-- Terminal -->
+                <div class="terminal-panel active" id="terminalContent">
+                    <div class="terminal-output" id="terminalOutput"></div>
+                    <div class="terminal-input-line">
+                        <span class="terminal-prompt">$</span>
+                        <input type="text" id="terminalInput" placeholder="Enter command..." />
+                    </div>
+                </div>
+                <!-- Output -->
+                <div class="terminal-panel" id="outputContent">
+                    <div class="output-content" id="outputLog"></div>
+                </div>
+                <!-- Problems -->
+                <div class="terminal-panel" id="problemsContent">
+                    <div class="problems-list" id="problemsList">
+                        <div class="empty-state">No problems detected</div>
+                    </div>
+                </div>
+                <!-- Debug -->
+                <div class="terminal-panel" id="debugContent">
+                    <div class="debug-console" id="debugConsole"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modals -->
+    <!-- Settings Modal -->
+    <div class="modal" id="settingsModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>SETTINGS</h2>
+                <button class="modal-close">×</button>
+            </div>
+            <div class="modal-body">
+                <div class="settings-section">
+                    <h3>LLM PROVIDERS</h3>
+                    <div class="setting-item">
+                        <label>Backend URL:</label>
+                        <input type="text" id="backendUrl" value="http://localhost:8000" />
+                    </div>
+                    <div class="setting-item">
+                        <label>Ollama URL:</label>
+                        <input type="text" id="ollamaUrl" value="http://localhost:11434" />
+                    </div>
+                    <div class="setting-item">
+                        <label>Default Provider:</label>
+                        <select id="defaultProvider">
+                            <option value="auto">Auto (Cost Optimized)</option>
+                            <option value="ollama">Ollama (Local)</option>
+                            <option value="claude">Claude</option>
+                            <option value="gemini">Gemini</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="settings-section">
+                    <h3>AGENTIC BEHAVIOR</h3>
+                    <div class="setting-item">
+                        <label>Max Loop Iterations:</label>
+                        <input type="number" id="maxLoopIterations" value="10" min="1" max="50" />
+                    </div>
+                    <div class="setting-item">
+                        <label>Auto-verify Changes:</label>
+                        <input type="checkbox" id="autoVerify" checked />
+                    </div>
+                    <div class="setting-item">
+                        <label>Parallel Workers:</label>
+                        <input type="number" id="parallelWorkers" value="3" min="1" max="10" />
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-secondary" id="cancelSettings">CANCEL</button>
+                <button class="btn-primary" id="saveSettings">SAVE</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Context Menu -->
+    <div class="context-menu" id="contextMenu" style="display: none;">
+        <div class="context-item" data-action="open">Open</div>
+        <div class="context-item" data-action="edit">Edit</div>
+        <div class="context-item" data-action="delete">Delete</div>
+        <div class="context-item" data-action="rename">Rename</div>
+        <div class="context-divider"></div>
+        <div class="context-item" data-action="copy-path">Copy Path</div>
+    </div>
+
+    <!-- Loading Overlay -->
+    <div class="loading-overlay" id="loadingOverlay" style="display: none;">
+        <div class="loading-spinner"></div>
+        <div class="loading-text">Processing...</div>
+    </div>
+
+    <script src="enhanced_app.js"></script>
+</body>
+</html>

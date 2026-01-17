@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AutoCoder V2.0 - Terminal</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="terminal-container">
+        <!-- Top Bar -->
+        <div class="top-bar">
+            <div class="top-bar-left">
+                <span class="logo">AUTOCODER V2.0</span>
+                <span class="status-indicator" id="connectionStatus">DISCONNECTED</span>
+            </div>
+            <div class="top-bar-right">
+                <span id="currentTime"></span>
+            </div>
+        </div>
+
+        <!-- Navigation -->
+        <nav class="nav-bar">
+            <button class="nav-btn active" data-page="generate">GENERATE</button>
+            <button class="nav-btn" data-page="projects">PROJECTS</button>
+            <button class="nav-btn" data-page="agents">AGENTS</button>
+            <button class="nav-btn" data-page="settings">SETTINGS</button>
+            <button class="nav-btn" data-page="logs">LOGS</button>
+        </nav>
+
+        <!-- Main Content -->
+        <div class="content-area">
+            <!-- Generate Page -->
+            <div class="page active" id="page-generate">
+                <div class="panel">
+                    <div class="panel-header">SYSTEM STATUS</div>
+                    <div class="panel-content">
+                        <div class="status-grid">
+                            <div class="status-item">
+                                <span class="status-label">BACKEND</span>
+                                <span class="status-value" id="status-backend">OFFLINE</span>
+                            </div>
+                            <div class="status-item">
+                                <span class="status-label">OLLAMA</span>
+                                <span class="status-value" id="status-ollama">UNKNOWN</span>
+                            </div>
+                            <div class="status-item">
+                                <span class="status-label">CLAUDE</span>
+                                <span class="status-value" id="status-claude">UNKNOWN</span>
+                            </div>
+                            <div class="status-item">
+                                <span class="status-label">GEMINI</span>
+                                <span class="status-value" id="status-gemini">UNKNOWN</span>
+                            </div>
+                            <div class="status-item">
+                                <span class="status-label">RAG</span>
+                                <span class="status-value" id="status-rag">UNKNOWN</span>
+                            </div>
+                            <div class="status-item">
+                                <span class="status-label">AGENTS</span>
+                                <span class="status-value online">READY</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="panel">
+                    <div class="panel-header">CONFIGURATION</div>
+                    <div class="panel-content">
+                        <div class="form-row">
+                            <label>PROVIDER</label>
+                            <select id="provider-select" class="terminal-select">
+                                <option value="auto">AUTO (COST OPTIMIZED)</option>
+                                <option value="ollama">OLLAMA (LOCAL)</option>
+                                <option value="claude">CLAUDE</option>
+                                <option value="gemini">GEMINI</option>
+                                <option value="openai">OPENAI</option>
+                            </select>
+                        </div>
+                        <div class="form-row">
+                            <label>MODEL</label>
+                            <select id="model-select" class="terminal-select">
+                                <option value="auto">AUTO SELECT</option>
+                            </select>
+                        </div>
+                        <div class="form-row">
+                            <label>TEMPERATURE</label>
+                            <input type="range" id="temperature" min="0" max="1" step="0.1" value="0.7" class="terminal-slider">
+                            <span id="temperature-value">0.7</span>
+                        </div>
+                        <div class="form-row">
+                            <label>AUTO PLAN</label>
+                            <input type="checkbox" id="auto-plan" checked class="terminal-checkbox">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="panel">
+                    <div class="panel-header">TASK INPUT</div>
+                    <div class="panel-content">
+                        <textarea id="task-input" class="terminal-textarea" placeholder="DESCRIBE YOUR CODING TASK...
+
+EXAMPLES:
+> CREATE A REST API WITH FASTAPI AND POSTGRESQL
+> BUILD A REACT APP WITH USER AUTHENTICATION
+> GENERATE TESTS FOR MY CALCULATOR MODULE
+> FIX BUG IN authentication.py LINE 45"></textarea>
+                        <div class="button-row">
+                            <button class="terminal-btn primary" id="generate-btn">EXECUTE</button>
+                            <button class="terminal-btn" id="clear-btn">CLEAR</button>
+                            <button class="terminal-btn" id="stop-btn" disabled>STOP</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="panel">
+                    <div class="panel-header">EXECUTION PROGRESS</div>
+                    <div class="panel-content">
+                        <div id="progress-container" class="hidden">
+                            <div class="progress-bar">
+                                <div class="progress-fill" id="progress-fill"></div>
+                            </div>
+                            <div class="progress-text" id="progress-text">INITIALIZING...</div>
+                            <div class="agent-activity" id="agent-activity"></div>
+                        </div>
+                        <div id="no-progress" class="empty-state">
+                            NO ACTIVE EXECUTION
+                        </div>
+                    </div>
+                </div>
+
+                <div class="panel">
+                    <div class="panel-header">OUTPUT</div>
+                    <div class="panel-content">
+                        <pre id="output" class="terminal-output">WAITING FOR INPUT...
+
+AUTOCODER V2.0 READY
+> AUTONOMOUS CODING WITH SMALL LLMS
+> AUGMENTED BY AGENTS, MCPS, AND RAG
+> TYPE YOUR TASK AND PRESS EXECUTE</pre>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Projects Page -->
+            <div class="page" id="page-projects">
+                <div class="panel">
+                    <div class="panel-header">
+                        <span>PROJECT HISTORY</span>
+                        <button class="terminal-btn small" id="new-project-btn">NEW PROJECT</button>
+                    </div>
+                    <div class="panel-content">
+                        <div id="projects-list" class="projects-list"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Agents Page -->
+            <div class="page" id="page-agents">
+                <div class="panel">
+                    <div class="panel-header">
+                        <span>AGENT MANAGEMENT</span>
+                        <button class="terminal-btn small" id="create-agent-btn">CREATE AGENT</button>
+                    </div>
+                    <div class="panel-content">
+                        <div id="agents-list" class="agents-list"></div>
+                    </div>
+                </div>
+
+                <div class="panel" id="agent-creator" style="display: none;">
+                    <div class="panel-header">AI AGENT CREATOR</div>
+                    <div class="panel-content">
+                        <div class="form-row">
+                            <label>AGENT NAME</label>
+                            <input type="text" id="agent-name" class="terminal-input" placeholder="MY_CUSTOM_AGENT">
+                        </div>
+                        <div class="form-row">
+                            <label>AGENT DESCRIPTION</label>
+                            <textarea id="agent-description" class="terminal-textarea" placeholder="DESCRIBE WHAT THIS AGENT SHOULD DO..."></textarea>
+                        </div>
+                        <div class="button-row">
+                            <button class="terminal-btn primary" id="generate-agent-btn">GENERATE AGENT</button>
+                            <button class="terminal-btn" id="cancel-agent-btn">CANCEL</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Settings Page -->
+            <div class="page" id="page-settings">
+                <div class="panel">
+                    <div class="panel-header">LLM PROVIDERS</div>
+                    <div class="panel-content">
+                        <div class="settings-section">
+                            <h3>OLLAMA (LOCAL)</h3>
+                            <div class="form-row">
+                                <label>BASE URL</label>
+                                <input type="text" id="ollama-url" class="terminal-input" value="http://localhost:11434">
+                            </div>
+                            <div class="form-row">
+                                <label>DEFAULT MODEL</label>
+                                <input type="text" id="ollama-model" class="terminal-input" value="qwen2.5-coder:7b">
+                            </div>
+                            <div class="form-row">
+                                <label>TIMEOUT (SECONDS)</label>
+                                <input type="number" id="ollama-timeout" class="terminal-input" value="300">
+                            </div>
+                        </div>
+
+                        <div class="settings-section">
+                            <h3>CLAUDE (ANTHROPIC)</h3>
+                            <div class="form-row">
+                                <label>API KEY</label>
+                                <input type="password" id="claude-key" class="terminal-input" placeholder="sk-ant-...">
+                            </div>
+                            <div class="form-row">
+                                <label>MODEL</label>
+                                <select id="claude-model" class="terminal-select">
+                                    <option value="claude-3-5-sonnet-20240620">CLAUDE 3.5 SONNET</option>
+                                    <option value="claude-3-opus-20240229">CLAUDE 3 OPUS</option>
+                                    <option value="claude-3-sonnet-20240229">CLAUDE 3 SONNET</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="settings-section">
+                            <h3>GEMINI (GOOGLE)</h3>
+                            <div class="form-row">
+                                <label>API KEY</label>
+                                <input type="password" id="gemini-key" class="terminal-input" placeholder="AIza...">
+                            </div>
+                            <div class="form-row">
+                                <label>MODEL</label>
+                                <select id="gemini-model" class="terminal-select">
+                                    <option value="gemini-1.5-flash">GEMINI 1.5 FLASH</option>
+                                    <option value="gemini-1.5-pro">GEMINI 1.5 PRO</option>
+                                    <option value="gemini-pro">GEMINI PRO</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="settings-section">
+                            <h3>OPENAI</h3>
+                            <div class="form-row">
+                                <label>API KEY</label>
+                                <input type="password" id="openai-key" class="terminal-input" placeholder="sk-...">
+                            </div>
+                            <div class="form-row">
+                                <label>MODEL</label>
+                                <select id="openai-model" class="terminal-select">
+                                    <option value="gpt-4-turbo-preview">GPT-4 TURBO</option>
+                                    <option value="gpt-4">GPT-4</option>
+                                    <option value="gpt-3.5-turbo">GPT-3.5 TURBO</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="panel">
+                    <div class="panel-header">RAG CONFIGURATION</div>
+                    <div class="panel-content">
+                        <div class="form-row">
+                            <label>ENABLE RAG</label>
+                            <input type="checkbox" id="rag-enabled" checked class="terminal-checkbox">
+                        </div>
+                        <div class="form-row">
+                            <label>VECTOR DATABASE</label>
+                            <select id="rag-vectordb" class="terminal-select">
+                                <option value="chromadb">CHROMADB</option>
+                                <option value="faiss">FAISS</option>
+                                <option value="pgvector">PGVECTOR</option>
+                            </select>
+                        </div>
+                        <div class="form-row">
+                            <label>EMBEDDING MODEL</label>
+                            <input type="text" id="rag-embedding" class="terminal-input" value="sentence-transformers/all-MiniLM-L6-v2">
+                        </div>
+                        <div class="form-row">
+                            <label>TOP K RESULTS</label>
+                            <input type="number" id="rag-topk" class="terminal-input" value="5">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="panel">
+                    <div class="panel-header">AGENT CONFIGURATION</div>
+                    <div class="panel-content">
+                        <div class="form-row">
+                            <label>PARALLEL EXECUTION</label>
+                            <input type="checkbox" id="agent-parallel" checked class="terminal-checkbox">
+                        </div>
+                        <div class="form-row">
+                            <label>MAX PARALLEL AGENTS</label>
+                            <input type="number" id="agent-max-parallel" class="terminal-input" value="3">
+                        </div>
+                        <div class="form-row">
+                            <label>MAX ITERATIONS</label>
+                            <input type="number" id="agent-max-iterations" class="terminal-input" value="50">
+                        </div>
+                        <div class="form-row">
+                            <label>TIMEOUT (SECONDS)</label>
+                            <input type="number" id="agent-timeout" class="terminal-input" value="600">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="panel">
+                    <div class="panel-header">BACKEND CONNECTION</div>
+                    <div class="panel-content">
+                        <div class="form-row">
+                            <label>API URL</label>
+                            <input type="text" id="backend-url" class="terminal-input" value="http://localhost:8000">
+                        </div>
+                        <div class="button-row">
+                            <button class="terminal-btn primary" id="save-settings-btn">SAVE SETTINGS</button>
+                            <button class="terminal-btn" id="test-connection-btn">TEST CONNECTION</button>
+                            <button class="terminal-btn" id="reset-settings-btn">RESET TO DEFAULTS</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Logs Page -->
+            <div class="page" id="page-logs">
+                <div class="panel">
+                    <div class="panel-header">
+                        <span>SYSTEM LOGS</span>
+                        <button class="terminal-btn small" id="clear-logs-btn">CLEAR</button>
+                    </div>
+                    <div class="panel-content">
+                        <pre id="logs-output" class="terminal-output logs"></pre>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <div class="footer">
+            <span>AUTOCODER V2.0</span>
+            <span>|</span>
+            <span id="footer-status">READY</span>
+            <span>|</span>
+            <span id="footer-info"></span>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>

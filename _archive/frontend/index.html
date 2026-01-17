@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AutoCoder V2.0 - Web UI</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            max-width: 1200px;
+            width: 100%;
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+
+        .content {
+            padding: 30px;
+        }
+
+        .status-section {
+            margin-bottom: 30px;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 10px;
+        }
+
+        .status-section h2 {
+            color: #333;
+            margin-bottom: 15px;
+            font-size: 1.5em;
+        }
+
+        .status-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .status-card {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            border-left: 4px solid #667eea;
+        }
+
+        .status-card.healthy {
+            border-left-color: #10b981;
+        }
+
+        .status-card.unhealthy {
+            border-left-color: #ef4444;
+        }
+
+        .status-card h3 {
+            font-size: 0.9em;
+            color: #666;
+            margin-bottom: 5px;
+            text-transform: uppercase;
+        }
+
+        .status-card p {
+            font-size: 1.2em;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .input-section {
+            margin-bottom: 30px;
+        }
+
+        .input-section h2 {
+            color: #333;
+            margin-bottom: 15px;
+            font-size: 1.5em;
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #555;
+            font-weight: 500;
+        }
+
+        .input-group textarea {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #e5e7eb;
+            border-radius: 8px;
+            font-size: 1em;
+            font-family: inherit;
+            resize: vertical;
+            min-height: 120px;
+            transition: border-color 0.3s;
+        }
+
+        .input-group textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        button {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-secondary {
+            background: #6b7280;
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background: #4b5563;
+        }
+
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .output-section {
+            margin-top: 30px;
+        }
+
+        .output-section h2 {
+            color: #333;
+            margin-bottom: 15px;
+            font-size: 1.5em;
+        }
+
+        .output-box {
+            background: #1e293b;
+            color: #e2e8f0;
+            padding: 20px;
+            border-radius: 8px;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9em;
+            line-height: 1.6;
+            max-height: 400px;
+            overflow-y: auto;
+            white-space: pre-wrap;
+        }
+
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top-color: white;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .error {
+            color: #ef4444;
+            padding: 15px;
+            background: #fee2e2;
+            border-radius: 8px;
+            margin-top: 15px;
+        }
+
+        .success {
+            color: #10b981;
+            padding: 15px;
+            background: #d1fae5;
+            border-radius: 8px;
+            margin-top: 15px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🚀 AutoCoder V2.0</h1>
+            <p>Autonomous coding system using small LLMs augmented with agents, MCPs, and RAG</p>
+        </div>
+
+        <div class="content">
+            <div class="status-section">
+                <h2>System Status</h2>
+                <div class="status-grid" id="statusGrid">
+                    <div class="status-card">
+                        <h3>Backend</h3>
+                        <p id="backendStatus">Checking...</p>
+                    </div>
+                    <div class="status-card">
+                        <h3>Ollama</h3>
+                        <p id="ollamaStatus">Checking...</p>
+                    </div>
+                    <div class="status-card">
+                        <h3>RAG</h3>
+                        <p id="ragStatus">Checking...</p>
+                    </div>
+                    <div class="status-card">
+                        <h3>Agents</h3>
+                        <p id="agentsStatus">Ready</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="input-section">
+                <h2>Generate Code</h2>
+                <div class="input-group">
+                    <label for="taskInput">Describe what you want to build:</label>
+                    <textarea 
+                        id="taskInput" 
+                        placeholder="Example: Create a REST API with FastAPI that has user authentication and CRUD operations for tasks"
+                    ></textarea>
+                </div>
+                <div class="button-group">
+                    <button class="btn-primary" onclick="generateCode()" id="generateBtn">
+                        Generate Code
+                    </button>
+                    <button class="btn-secondary" onclick="clearOutput()">
+                        Clear Output
+                    </button>
+                    <button class="btn-secondary" onclick="checkStatus()">
+                        Refresh Status
+                    </button>
+                </div>
+            </div>
+
+            <div class="output-section">
+                <h2>Output</h2>
+                <div class="output-box" id="output">
+Waiting for your request...
+
+Try describing what you want to build, for example:
+- "Create a Python function to calculate fibonacci numbers"
+- "Build a REST API with user authentication"
+- "Generate tests for a calculator class"
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_URL = 'http://localhost:8000';
+
+        async function checkStatus() {
+            try {
+                const response = await fetch(`${API_URL}/health`);
+                const data = await response.json();
+                
+                document.getElementById('backendStatus').textContent = '✓ Online';
+                document.getElementById('backendStatus').parentElement.classList.add('healthy');
+                
+                const llmProviders = data.llm_providers || {};
+                const ollamaHealthy = llmProviders.ollama || false;
+                document.getElementById('ollamaStatus').textContent = ollamaHealthy ? '✓ Connected' : '✗ Offline';
+                document.getElementById('ollamaStatus').parentElement.classList.toggle('healthy', ollamaHealthy);
+                document.getElementById('ollamaStatus').parentElement.classList.toggle('unhealthy', !ollamaHealthy);
+                
+                const ragEnabled = data.rag_enabled || false;
+                document.getElementById('ragStatus').textContent = ragEnabled ? '✓ Enabled' : '○ Disabled';
+                document.getElementById('ragStatus').parentElement.classList.toggle('healthy', ragEnabled);
+                
+            } catch (error) {
+                document.getElementById('backendStatus').textContent = '✗ Offline';
+                document.getElementById('backendStatus').parentElement.classList.add('unhealthy');
+                document.getElementById('ollamaStatus').textContent = '✗ Unknown';
+                document.getElementById('ragStatus').textContent = '✗ Unknown';
+            }
+        }
+
+        async function generateCode() {
+            const taskInput = document.getElementById('taskInput');
+            const output = document.getElementById('output');
+            const generateBtn = document.getElementById('generateBtn');
+            
+            const task = taskInput.value.trim();
+            
+            if (!task) {
+                output.innerHTML = '<span style="color: #ef4444;">Please enter a task description.</span>';
+                return;
+            }
+            
+            generateBtn.disabled = true;
+            generateBtn.innerHTML = '<span class="loading"></span> Generating...';
+            output.textContent = 'Initializing AutoCoder agents...\n\n';
+            
+            try {
+                const response = await fetch(`${API_URL}/api/tasks`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        description: task,
+                        auto_plan: true
+                    })
+                });
+                
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                
+                const result = await response.json();
+                
+                output.textContent = '=== AutoCoder Result ===\n\n';
+                output.textContent += `Status: ${result.status}\n\n`;
+                
+                if (result.results) {
+                    for (const [taskId, taskResult] of Object.entries(result.results)) {
+                        output.textContent += `\n--- ${taskId} ---\n`;
+                        output.textContent += `Status: ${taskResult.status}\n\n`;
+                        
+                        if (taskResult.output) {
+                            if (typeof taskResult.output === 'object') {
+                                if (taskResult.output.code) {
+                                    output.textContent += 'Generated Code:\n\n';
+                                    output.textContent += taskResult.output.code + '\n';
+                                } else {
+                                    output.textContent += JSON.stringify(taskResult.output, null, 2) + '\n';
+                                }
+                            } else {
+                                output.textContent += taskResult.output + '\n';
+                            }
+                        }
+                        
+                        if (taskResult.error) {
+                            output.textContent += `\nError: ${taskResult.error}\n`;
+                        }
+                    }
+                }
+                
+                output.textContent += '\n\n=== Execution Complete ===';
+                
+            } catch (error) {
+                output.innerHTML = `<span style="color: #ef4444;">Error: ${error.message}\n\nMake sure the AutoCoder backend is running:\n  python -m autocoder.server.main\n\nOr start with Docker:\n  docker-compose up</span>`;
+            } finally {
+                generateBtn.disabled = false;
+                generateBtn.textContent = 'Generate Code';
+            }
+        }
+
+        function clearOutput() {
+            document.getElementById('output').textContent = 'Output cleared. Ready for new request.';
+        }
+
+        checkStatus();
+        setInterval(checkStatus, 30000);
+    </script>
+</body>
+</html>

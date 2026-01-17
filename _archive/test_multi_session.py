@@ -1,0 +1,318 @@
+"""
+Test script to demonstrate multi-session orchestration with Ollama.
+Creates a simple example project using the new features.
+"""
+
+import asyncio
+import httpx
+import json
+from datetime import datetime
+
+# Configuration
+BACKEND_URL = "http://localhost:8000"
+OLLAMA_URL = "http://localhost:11434"
+
+async def check_ollama():
+    """Check if Ollama is running."""
+    print("\n[1/6] Checking Ollama status...")
+    try:
+        async with httpx.AsyncClient(timeout=5.0) as client:
+            response = await client.get(f"{OLLAMA_URL}/api/tags")
+            if response.status_code == 200:
+                models = response.json().get("models", [])
+                print(f"✓ Ollama is running with {len(models)} models")
+                for model in models[:3]:
+                    print(f"  - {model['name']}")
+                return True
+            else:
+                print(f"✗ Ollama returned status {response.status_code}")
+                return False
+    except Exception as e:
+        print(f"✗ Ollama not accessible: {e}")
+        print("  Run: ollama serve")
+        return False
+
+async def test_ollama_generation():
+    """Test direct Ollama generation."""
+    print("\n[2/6] Testing direct Ollama generation...")
+    try:
+        async with httpx.AsyncClient(timeout=60.0) as client:
+            response = await client.post(
+                f"{OLLAMA_URL}/api/generate",
+                json={
+                    "model": "qwen2.5-coder:7b",
+                    "prompt": "Write a Python function to calculate factorial. Just the code, no explanation.",
+                    "stream": False
+                }
+            )
+            
+            if response.status_code == 200:
+                result = response.json()
+                print("✓ Ollama generation successful")
+                print(f"  Response preview: {result.get('response', '')[:100]}...")
+                return True
+            else:
+                print(f"✗ Generation failed with status {response.status_code}")
+                return False
+                
+    except Exception as e:
+        print(f"✗ Generation error: {e}")
+        return False
+
+async def create_example_project():
+    """Create an example project using multi-session orchestration."""
+    print("\n[3/6] Creating example project with multi-session orchestration...")
+    
+    project_request = {
+        "task": """Create a simple Python calculator module with the following:
+1. A Calculator class with methods for add, subtract, multiply, divide
+2. Error handling for division by zero
+3. A main function that demonstrates usage
+4. Basic input validation
+
+Keep it simple and well-structured.""",
+        "context": {
+            "language": "python",
+            "style": "clean and documented",
+            "target": "educational example"
+        },
+        "max_workers": 3
+    }
+    
+    print(f"Task: {project_request['task'][:80]}...")
+    print(f"Max workers: {project_request['max_workers']}")
+    
+    try:
+        async with httpx.AsyncClient(timeout=300.0) as client:
+            print("\nSending request to master orchestrator...")
+            response = await client.post(
+                f"{BACKEND_URL}/api/sessions/master-execute",
+                json=project_request
+            )
+            
+            if response.status_code == 200:
+                result = response.json()
+                print("\n✓ Project created successfully!")
+                
+                # Display execution plan
+                if "data" in result and "plan" in result["data"]:
+                    plan = result["data"]["plan"]
+                    print(f"\nExecution Strategy: {plan.get('strategy', 'N/A')}")
+                    print(f"\nSubtasks executed:")
+                    for i, subtask in enumerate(plan.get("subtasks", []), 1):
+                        print(f"  {i}. {subtask.get('description', 'N/A')}")
+                        print(f"     Provider: {subtask.get('provider', 'N/A')}")
+                        print(f"     Complexity: {subtask.get('complexity', 'N/A')}")
+                
+                # Display results summary
+                if "data" in result and "results" in result["data"]:
+                    results = result["data"]["results"]
+                    print(f"\nResults:")
+                    print(f"  Total workers: {results.get('total_workers', 0)}")
+                    print(f"  Successful: {results.get('successful', 0)}")
+                    print(f"  Failed: {results.get('failed', 0)}")
+                
+                # Save final result
+                if "data" in result and "final_result" in result["data"]:
+                    final_result = result["data"]["final_result"]
+                    
+                    # Save to file
+                    output_file = "generated_calculator.py"
+                    with open(output_file, "w") as f:
+                        f.write(f"# Generated by AutoCoder V2.0 Multi-Session Orchestration\n")
+                        f.write(f"# Generated at: {datetime.now().isoformat()}\n\n")
+                        f.write(final_result)
+                    
+                    print(f"\n✓ Code saved to: {output_file}")
+                    print(f"\nCode preview:")
+                    print("=" * 60)
+                    print(final_result[:500])
+                    if len(final_result) > 500:
+                        print("...")
+                    print("=" * 60)
+                
+                return True
+            else:
+                print(f"✗ Request failed with status {response.status_code}")
+                print(f"Response: {response.text}")
+                return False
+                
+    except httpx.ConnectError:
+        print("✗ Cannot connect to AutoCoder backend")
+        print("  Backend is not running. This is expected if testing Ollama only.")
+        return False
+    except Exception as e:
+        print(f"✗ Error: {e}")
+        return False
+
+async def list_sessions():
+    """List all active sessions."""
+    print("\n[4/6] Listing active sessions...")
+    try:
+        async with httpx.AsyncClient(timeout=10.0) as client:
+            response = await client.get(f"{BACKEND_URL}/api/sessions/list")
+            
+            if response.status_code == 200:
+                result = response.json()
+                sessions = result.get("sessions", [])
+                print(f"✓ Found {len(sessions)} sessions")
+                
+                for session in sessions[:5]:
+                    print(f"\n  Session: {session.get('session_id', 'N/A')[:8]}...")
+                    print(f"  Provider: {session.get('provider', 'N/A')}")
+                    print(f"  Status: {session.get('status', 'N/A')}")
+                    print(f"  Tokens: {session.get('tokens_used', 0)}")
+                
+                return True
+            else:
+                print(f"✗ Failed to list sessions: {response.status_code}")
+                return False
+                
+    except httpx.ConnectError:
+        print("✗ Backend not running")
+        return False
+    except Exception as e:
+        print(f"✗ Error: {e}")
+        return False
+
+async def check_google_cloud_status():
+    """Check Google Cloud integration status."""
+    print("\n[5/6] Checking Google Cloud integrations...")
+    try:
+        async with httpx.AsyncClient(timeout=10.0) as client:
+            response = await client.get(f"{BACKEND_URL}/api/google-cloud/status")
+            
+            if response.status_code == 200:
+                result = response.json()
+                integrations = result.get("integrations", {})
+                
+                print("✓ Google Cloud status:")
+                for name, status in integrations.items():
+                    available = status.get("available", False)
+                    healthy = status.get("healthy", False)
+                    symbol = "✓" if (available and healthy) else "○"
+                    print(f"  {symbol} {name}: {'Available' if available else 'Not available'}")
+                
+                return True
+            else:
+                print(f"✗ Failed to check status: {response.status_code}")
+                return False
+                
+    except httpx.ConnectError:
+        print("✗ Backend not running")
+        return False
+    except Exception as e:
+        print(f"✗ Error: {e}")
+        return False
+
+async def test_simple_ollama_task():
+    """Test a simple task directly with Ollama (without backend)."""
+    print("\n[6/6] Testing simple Ollama task (direct)...")
+    
+    try:
+        async with httpx.AsyncClient(timeout=60.0) as client:
+            # Simple code generation task
+            response = await client.post(
+                f"{OLLAMA_URL}/api/chat",
+                json={
+                    "model": "qwen2.5-coder:7b",
+                    "messages": [
+                        {
+                            "role": "user",
+                            "content": "Write a Python function to check if a number is prime. Just the code."
+                        }
+                    ],
+                    "stream": False
+                }
+            )
+            
+            if response.status_code == 200:
+                result = response.json()
+                code = result.get("message", {}).get("content", "")
+                
+                print("✓ Code generated successfully")
+                print("\nGenerated code:")
+                print("=" * 60)
+                print(code)
+                print("=" * 60)
+                
+                # Save to file
+                with open("generated_prime_checker.py", "w") as f:
+                    f.write(f"# Generated by Ollama (qwen2.5-coder:7b)\n")
+                    f.write(f"# Generated at: {datetime.now().isoformat()}\n\n")
+                    f.write(code)
+                
+                print("\n✓ Code saved to: generated_prime_checker.py")
+                return True
+            else:
+                print(f"✗ Generation failed: {response.status_code}")
+                return False
+                
+    except Exception as e:
+        print(f"✗ Error: {e}")
+        return False
+
+async def main():
+    """Run all tests."""
+    print("=" * 70)
+    print("AutoCoder V2.0 - Multi-Session Orchestration Test")
+    print("=" * 70)
+    
+    results = {
+        "ollama_check": False,
+        "ollama_generation": False,
+        "multi_session": False,
+        "sessions_list": False,
+        "google_cloud": False,
+        "simple_task": False
+    }
+    
+    # Test 1: Check Ollama
+    results["ollama_check"] = await check_ollama()
+    
+    if results["ollama_check"]:
+        # Test 2: Test Ollama generation
+        results["ollama_generation"] = await test_ollama_generation()
+        
+        # Test 6: Simple task (always works with Ollama)
+        results["simple_task"] = await test_simple_ollama_task()
+    
+    # Test 3: Multi-session orchestration (requires backend)
+    results["multi_session"] = await create_example_project()
+    
+    # Test 4: List sessions (requires backend)
+    if results["multi_session"]:
+        results["sessions_list"] = await list_sessions()
+    
+    # Test 5: Google Cloud status (requires backend)
+    if results["multi_session"]:
+        results["google_cloud"] = await check_google_cloud_status()
+    
+    # Summary
+    print("\n" + "=" * 70)
+    print("TEST SUMMARY")
+    print("=" * 70)
+    
+    for test_name, passed in results.items():
+        symbol = "✓" if passed else "✗"
+        status = "PASSED" if passed else "FAILED"
+        print(f"{symbol} {test_name.replace('_', ' ').title()}: {status}")
+    
+    total = len(results)
+    passed = sum(results.values())
+    
+    print(f"\nTotal: {passed}/{total} tests passed ({passed/total*100:.0f}%)")
+    
+    if results["ollama_check"] and results["simple_task"]:
+        print("\n✓ Ollama is working correctly!")
+        print("  You can use Ollama for local, free code generation.")
+    
+    if not results["multi_session"]:
+        print("\n⚠ Backend not running. To test multi-session orchestration:")
+        print("  1. Start backend: python -m autocoder.server.main")
+        print("  2. Run this script again")
+    
+    print("\n" + "=" * 70)
+
+if __name__ == "__main__":
+    asyncio.run(main())
